@@ -1,4 +1,4 @@
-# Despacho360 · v0.15.0 piloto
+# Despacho360 · v0.16.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -357,3 +357,14 @@ El ciclo completo con systemd/Ubuntu está pendiente de prueba real. Las nuevas 
 - [Reprogramación administrativa](docs/capturas/49-reprogramacion-administrativa.png)
 
 Pruebas funcionales y capturas condicionadas a CI. No se ha realizado una prueba real de instalación en Proxmox ni validado correo con credenciales reales. Sigue siendo un piloto para datos ficticios.
+
+## Seguridad y exportaciones v0.16.0
+
+- Doble factor TOTP opcional del administrador, configuración manual, caducidad de clave de configuración, bloqueo de repetición de códigos y revocación de sesiones al cambiar el factor. Recuperación exclusiva mediante consola autorizada (`reset-mfa.sh`). La clave TOTP se almacena en SQLite sin cifrado en reposo. No se ha ampliado TOTP a personal ni clientes.
+- `enable-antivirus.sh`: instalación opcional de ClamAV; activa análisis obligatorio solo después de comprobar el analizador. Ante detección, error o tiempo excedido, se bloquea la carga. Los documentos históricos no se analizan automáticamente.
+- `enable-backup.sh`: temporizador systemd de copia verificada diaria a las 03:00 hora de Canarias. No borra copias ni incorpora cifrado; supervise el espacio y proteja las copias externas.
+- Exportaciones CSV administrativas de clientes, agenda, tareas, documentos económicos internos, contratos y margen estimado. UTF-8 con BOM y punto y coma. Neutralización básica de fórmulas en valores de texto. No sustituye una auditoría de seguridad.
+- [Guía operativa de instalación y seguridad](docs/guia-operativa-seguridad.md).
+- [Captura de seguridad](docs/capturas/50-seguridad.png) y [exportaciones](docs/capturas/51-exportacion-informes.png), pendientes de CI.
+
+La prueba unitaria de TOTP utiliza un vector público y comprueba el rechazo de repetición. Las pruebas HTTP completas de alta y acceso TOTP, el funcionamiento real de ClamAV y los temporizadores systemd quedan pendientes de validación. No utilizar datos reales ni emitir facturas fiscales hasta completar los requisitos de producción.
