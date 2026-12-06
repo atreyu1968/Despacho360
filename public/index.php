@@ -236,6 +236,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $mode=choice('mode',['Presencial','Telefónica','Videollamada']);
     $db->exec('BEGIN IMMEDIATE');
     try{
+     if($isPublic&&$portalClient&&portal_identity()!==$portalClient)throw new RuntimeException('Sesión revocada.');
+     $currentDuration=q('SELECT duration FROM services WHERE id=?',[$service])->fetchColumn();
+     if((int)$currentDuration!==(int)$duration)throw new RuntimeException('El servicio ha cambiado. Consulte de nuevo la disponibilidad.');
      if(!available($staff,$start,$end))throw new RuntimeException('Horario no disponible para este profesional.');
      if(q("SELECT 1 FROM appointments WHERE staff_id=? AND status IN ('Pendiente','Confirmada') AND starts<? AND ends>? LIMIT 1",[$staff,$end->format('Y-m-d H:i'),$start->format('Y-m-d H:i')])->fetchColumn())throw new RuntimeException('Franja ocupada. Seleccione otra hora.');
      q('INSERT INTO appointments(client_id,staff_id,service_id,starts,ends,status,mode,contact_name,contact_email,contact_phone,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[$client,$staff,$service,$start->format('Y-m-d H:i'),$end->format('Y-m-d H:i'),$isPublic?'Pendiente':'Confirmada',$mode,$name,$mail,$phone,date('c')]);
