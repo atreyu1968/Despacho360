@@ -124,6 +124,8 @@ with tempfile.TemporaryDirectory() as data:
             assert "ÁREA PRIVADA DEL CLIENTE" in post(other,"portal","portal_login",email="portal2@example.invalid",password="DemoPortal456!")
             assert "Expediente ficticio" not in get(other,"portal&tab=cases&client=1")
             assert "Servicio de prueba" not in get(other,"portal&tab=finance&client=1")
+            assert "Solicitud registrada" in post(customer,"booking","public_book",staff="1",service="1",date=str(date),time="11:00",mode="Presencial",consent="yes")
+            assert "11:00" in get(customer,"portal&tab=appointments")
             assert "Contraseña actualizada" in post(customer,"portal&tab=password","portal_password",current="DemoPortal123!",password="DemoPortalNew123!",repeat="DemoPortalNew123!")
             assert "Acceso al portal actualizado" in post(admin,"portal-admin&client=1","portal_account",client_id="1",email="portal1@example.invalid")
             assert "Correo de acceso" in get(customer,"portal")
