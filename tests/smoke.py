@@ -151,6 +151,25 @@ with tempfile.TemporaryDirectory() as data:
             assert "Acceso restringido" in post(reception,"team","team_task",task_id="3",done="1")
             assert "Organización actualizada" in post(admin,"staff&id=1","team_account",staff_id="1",email="staff1@example.invalid",role="Profesional")
             assert "Correo de acceso" in get(employee,"team")
+            # Portal self-service: reject cross-client actions and preserve old booking on conflict.
+            assert "Acceso al portal actualizado" in post(admin,"portal-admin&client=1","portal_account",client_id="1",email="portal1@example.invalid",password="DemoPortalNew123!",enabled="1")
+            assert "Cliente fiscal ficticio" in post(customer,"portal","portal_login",email="portal1@example.invalid",password="DemoPortalNew123!")
+            assert "Cita no disponible" in post(other,"portal&tab=appointments","portal_cancel_appointment",appointment_id="1",confirm="yes")
+            assert "Franja ocupada" in post(customer,"portal&tab=appointments","portal_reschedule",appointment_id="1",date=str(date),time="09:45")
+            assert "Confirmada" in get(customer,"portal&tab=appointments")
+            assert "Confirme la cancelación" in post(customer,"portal&tab=appointments","portal_cancel_appointment",appointment_id="1")
+            assert "Operación del portal registrada" in post(customer,"portal&tab=appointments","portal_reschedule",appointment_id="1",date=str(date),time="12:00")
+            listing=get(customer,"portal&tab=appointments")
+            assert "12:00" in listing and "Cancelada" in listing
+            # Quote decisions must be made by owner, only once and while valid.
+            assert "Documento económico actualizado" in post(admin,"finance","finance_new",client_id="1",kind="Presupuesto",due=str(date))
+            assert "Documento económico actualizado" in post(admin,"finance&id=3","finance_line",doc_id="3",description="Propuesta de autoservicio",quantity="1",unit="100",tax_kind="IGIC",tax="7",withholding="0")
+            assert "Documento económico actualizado" in post(admin,"finance&id=3","finance_status",doc_id="3",status="Presentado")
+            assert "Presupuesto no disponible" in post(other,"portal&tab=finance","portal_quote_decide",doc_id="3",decision="Aceptado",confirm="yes")
+            assert "Confirme expresamente" in post(customer,"portal&tab=finance","portal_quote_decide",doc_id="3",decision="Aceptado")
+            assert "Operación del portal registrada" in post(customer,"portal&tab=finance","portal_quote_decide",doc_id="3",decision="Aceptado",confirm="yes")
+            assert "Decisión registrada desde el portal" in get(customer,"portal&tab=finance")
+            assert "Presupuesto no disponible" in post(customer,"portal&tab=finance","portal_quote_decide",doc_id="3",decision="Rechazado",confirm="yes")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
