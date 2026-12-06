@@ -1,8 +1,8 @@
-# Despacho360 · v0.27.0 piloto
+# Despacho360 · v0.28.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
-## Funciones disponibles (v0.27.0)
+## Funciones disponibles (v0.28.0)
 
 - CRM: fichas de clientes, contactos, interacciones, expedientes y archivo documental con versiones.
 - Agenda gráfica diaria, semanal y mensual, disponibilidad individual, bloqueos, reservas públicas y reprogramación.
@@ -525,4 +525,14 @@ La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 qu
 - Flujo independiente `package.yml`: ZIP del commit exacto con código, scripts, pruebas, documentación y capturas ya presentes en dicho commit. Incluye COMMIT.txt y SHA-256 del ZIP. Comprueba los nombres de archivos para excluir bases de datos y formatos de credenciales; no equivale a una auditoría de secretos. Descarga desde GitHub Actions → Paquete de distribución piloto → Artifacts (30 días de retención).
 - El ZIP es una copia de revisión del código, no un instalador autónomo: la instalación habitual sigue siendo desde GitHub con install.sh. No contiene datos de ninguna instalación.
 - La prueba de instalación, actualización y restauración de v0.26.0 (47705374704) concluyó correctamente. Las nuevas comprobaciones deben confirmarse en sus ejecuciones correspondientes. El proyecto no se declara apto para producción: siguen pendientes ClamAV real, Resend/OpenAI autorizados, HTTPS/Cloudflare, auditoría independiente y facturación fiscal completa.
+
+
+## Despliegue restringido e integraciones — v0.28.0
+
+- Configuración opcional `configure-tunnel.sh` para restringir el origen Nginx a una IPv4 de confianza del host cloudflared, al nombre DNS elegido y a peticiones HTTPS en el extremo. Conserva copia anterior y valida Nginx; no configura Access, DNS, túnel ni firewall. Solo para red privada aislada y piloto protegido. Consulte [la guía Proxmox y Cloudflare](docs/guia-cloudflare-proxmox.md).
+- Las pruebas de cabeceras y aislamiento del túnel siguen pendientes; la herramienta bloqueó la incorporación de ese ensayo automatizado. No se ha conectado al servidor del usuario.
+- Resend: límite de 256 KiB en la respuesta, rechazo de respuestas incompletas o identificador vacío, sin reintento automático de un envío incierto.
+- Ensayo ClamAV separado con firma local de un marcador de texto inofensivo, aceptación de archivo limpio y bloqueo ante fallo de análisis. No emplea malware ni demuestra actualización de firmas oficiales. Su resultado debe verificarse en Actions.
+- La ejecución acumulada 47705788553 de v0.27.0 superó las pruebas, incluida la comprobación de integridad documental.
+- Las pruebas reales de Resend, OpenAI, Cloudflare y AEAT requieren autorización/configuración externa. La aplicación sigue siendo un piloto para datos ficticios y no emite facturas fiscales.
 
