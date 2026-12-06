@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'public/vf_xml.php'
+      - 'public/vf_corrections_xml.php'
+      - 'tests/vf_corrections_xml_test.py'
       - 'public/vf_soap.php'
       - 'tests/vf_response_xsd_test.py'
       - 'public/vf_technical.php'
@@ -29,6 +31,8 @@ jobs:
         run: /usr/bin/python3 tests/vf_xml_test.py /tmp/vf-public-schemas/offline
       - name: Validar respuestas SOAP sintéticas frente a XSD
         run: /usr/bin/python3 tests/vf_response_xsd_test.py /tmp/vf-public-schemas/offline
+      - name: Validar rectificaciones y subsanaciones ficticias
+        run: /usr/bin/python3 tests/vf_corrections_xml_test.py /tmp/vf-public-schemas/offline
       - uses: actions/upload-artifact@v4
         if: always()
         with:
