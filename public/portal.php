@@ -56,6 +56,7 @@ function portal_download(int $client):never{
  $id=filter_var($_GET['version']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
  $r=$id?q('SELECT v.* FROM document_versions v JOIN documents d ON d.id=v.document_id JOIN portal_shares s ON s.version_id=v.id WHERE v.id=? AND d.client_id=?',[$id,$client])->fetch():false;
  if(!$r){http_response_code(404);exit('Documento inexistente.');}
+ document_verify_download($r);
  audit('portal_download','document_versions',(int)$id);
  header('Content-Type: '.$r['mime']);header('Content-Length: '.$r['bytes']);header('Content-Disposition: attachment; filename="'.$r['filename'].'"');header("Content-Security-Policy: sandbox; default-src 'none'");
  echo $r['content'];exit;
