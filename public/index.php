@@ -10,6 +10,7 @@ header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 $hash=getenv('DESPACHO_ADMIN_HASH');
+if (!$hash && getenv('DESPACHO_ADMIN_HASH_FILE')) {$hash=trim((string)@file_get_contents(getenv('DESPACHO_ADMIN_HASH_FILE')));}
 $dir=getenv('DESPACHO_DATA_DIR') ?: dirname(__DIR__).'/data';
 if (!$hash || !is_dir($dir) || !is_writable($dir)) {http_response_code(503); exit('Instalación pendiente: configure la contraseña y el directorio de datos.');}
 $db=new PDO('sqlite:'.$dir.'/despacho.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
