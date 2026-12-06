@@ -1,0 +1,28 @@
+name: Auditoría de accesos del piloto
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'tests/access_test.py'
+      - 'tests/access_expiry.php'
+      - '.github/workflows/access.yml'
+permissions:
+  contents: read
+concurrency:
+  group: despacho360-access
+  cancel-in-progress: true
+jobs:
+  access:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-sqlite3
+      - name: Comprobar caducidad de sesiones
+        run: php tests/access_expiry.php
+      - name: Verificar permisos y trazabilidad mediante HTTP local
+        run: python3 tests/access_test.py
