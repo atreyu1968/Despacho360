@@ -1,4 +1,4 @@
-# Despacho360 · v0.6.0 piloto
+# Despacho360 · v0.7.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -176,3 +176,27 @@ No se realizan envíos reales durante las pruebas de integración.
 - [Plantillas de correo](docs/capturas/20-plantillas-correo.png)
 
 Las nuevas capturas estarán disponibles tras superar la ejecución de GitHub Actions.
+
+## Gestión económica v0.7.0
+
+- Presupuestos con líneas de servicio, cantidades enteras, precio unitario y porcentajes de impuesto y retención introducidos por el administrador.
+- Importes calculados en céntimos enteros y redondeo por línea. Se admiten IGIC, IVA y sin impuesto; no se determina automáticamente el régimen fiscal aplicable.
+- Estados de presupuesto: borrador, presentado, aceptado y rechazado. La aceptación se registra manualmente por el administrador.
+- Conversión única de un presupuesto aceptado en borrador de factura, conservando los conceptos y los datos identificativos del cliente.
+- Registro interno de cobros totales o parciales con fecha, medio y referencia; control de sobrecobros y bloqueo de anulación con cobros.
+- Panel económico, filtrado por cliente y acceso desde el CRM.
+- Vista imprimible HTML; el navegador permite guardarla como PDF.
+
+**No emite facturas fiscales.** Todos los borradores y vistas imprimibles se identifican como documentos internos de prueba. Los identificadores PRE y BOR son referencias internas, no series fiscales. No se ha implementado ni verificado el cumplimiento de los requisitos de facturación españoles, sistemas informáticos de facturación, rectificación, conservación o VERI*FACTU. No utilizar esta versión para emitir facturas reales ni llevar contabilidad oficial. Los porcentajes de impuestos y retenciones son entradas manuales, no recomendaciones fiscales.
+
+Pendientes: facturación recurrente, cuotas, PDF generado en servidor, conciliación bancaria, reversión de cobros, cálculo de costes y rentabilidad, permisos multiusuario y verificación normativa.
+
+### Capturas económicas
+
+- [Presupuesto](docs/capturas/21-presupuesto.png)
+- [Borrador y cobros](docs/capturas/22-borrador-cobros.png)
+- [Panel económico](docs/capturas/23-gestion-economica.png)
+- [Documento imprimible](docs/capturas/24-documento-imprimible.png)
+- [Economía en la ficha CRM](docs/capturas/25-crm-economia.png)
+
+Las nuevas capturas se publican tras superar CI.
