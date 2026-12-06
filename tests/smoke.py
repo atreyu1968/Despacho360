@@ -241,6 +241,17 @@ with tempfile.TemporaryDirectory() as data:
                 original=db.execute("SELECT status FROM appointments WHERE id=?",(pending,)).fetchone()[0]
                 new=db.execute("SELECT a.starts,a.ends,a.status,a.client_id FROM appointments a JOIN admin_reschedules r ON r.new_id=a.id WHERE r.old_id=?",(pending,)).fetchone()
                 assert original=="Cancelada" and new==(str(date)+" 10:00",str(date)+" 11:00","Confirmada",1)
+            # Administrator exports and permission checks.
+            export=get(admin,"export-csv&kind=clients")
+            assert "Nombre;NIF;Correo" in export and "Cliente fiscal ficticio" in export
+            for kind in ["agenda","tasks","finance","contracts","margin"]:
+                assert get(admin,"export-csv&kind="+kind).startswith("\ufeff")
+            try:
+                get(public,"export-csv&kind=clients")
+                raise AssertionError("Private export accessible")
+            except urllib.error.HTTPError as error:
+                assert error.code==403
+            assert "Doble factor del administrador" in get(admin,"security")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
