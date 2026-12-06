@@ -43,7 +43,7 @@ function email():string{$v=val('email');if($v!==''&&!filter_var($v,FILTER_VALIDA
 function ident(string $key):int{$v=filter_var($_POST[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$v)throw new RuntimeException('Seleccione un registro.');return $v;}
 function choice(string $key,array $list):string{$v=req($key);if(!in_array($v,$list,true))throw new RuntimeException('Opción no válida.');return $v;}
 function day(string $v):bool{$d=DateTimeImmutable::createFromFormat('!Y-m-d',$v);return $d!==false && $d->format('Y-m-d')===$v;}
-function audit(string $action,string $entity='',?int $id=null):void{q('INSERT INTO audit(at,action,entity,entity_id) VALUES(?,?,?,?)',[date('c'),$action,$entity,$id]);}
+function audit(string $action,string $entity='',?int $id=null):void{[$actor,$actorId]=access_actor();q('INSERT INTO audit(at,action,entity,entity_id,actor_type,actor_id) VALUES(?,?,?,?,?,?)',[date('c'),$action,$entity,$id,$actor,$actorId]);}
 function redirect(string $page):never{header('Location: ?p='.rawurlencode($page),true,303);exit;}
 function throttle(string $type,int $limit,int $seconds):void{
  global $db;
@@ -65,6 +65,8 @@ function field(string $name,string $label,string $type='text',bool $required=tru
 function selectField(string $name,string $label,string $opts):string{return '<label>'.e($label).'<select required name="'.e($name).'">'.$opts.'</select></label>';}
 function enums(array $values):string{return implode('',array_map(fn($v)=>'<option>'.e($v).'</option>',$values));}
 function table(array $headers,array $data):void{echo '<div class="table"><table><thead><tr>';foreach($headers as $h)echo '<th>'.e($h).'</th>';echo '</tr></thead><tbody>';foreach($data as $r){echo '<tr>';foreach($r as $v)echo '<td>'.e($v).'</td>';echo '</tr>';}if(!$data)echo '<tr><td colspan="'.count($headers).'">No hay registros.</td></tr>';echo '</tbody></table></div>';}
+require_once __DIR__.'/access.php';
+access_audit_schema();
 require_once __DIR__.'/availability.php';
 availability_schema();
 require_once __DIR__.'/crm.php';
@@ -123,13 +125,15 @@ if(PHP_SAPI==='cli'){
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 $admin=($_SESSION['admin']??false)===true;
 if($admin&&(int)mfa_info()['revision']!==(int)($_SESSION['mfa_revision']??1)){$_SESSION=['epoch'=>session_epoch()];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;}
-if($admin&&(time()-(int)($_SESSION['admin_since']??0)>28800||time()-(int)($_SESSION['admin_last']??0)>1800)){
+if($admin&&(access_expired((int)($_SESSION['admin_since']??0),(int)($_SESSION['admin_last']??0)))){
  $_SESSION=['epoch'=>session_epoch()];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;
 }
 if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=in_array($page,['booking','portal','team','help'],true);
 $teamActor=team_identity();
+$portalClient=portal_identity();
+access_read_method($page);
 if($page==='lookup')lookup_endpoint($admin,$teamActor);
 if($page==='vf-demo-pdf')vf_demo_pdf($admin);
 if($page==='vf-queue-xml')vf_queue_download($admin);
@@ -144,7 +148,6 @@ if($page==='case-pdf')case_pdf($admin);
 if($page==='export-csv')export_csv($admin);
 if($page==='brand-logo')brand_logo();
 if($page==='team-photo')team_photo_download($admin,$teamActor);
-$portalClient=portal_identity();
 if($page==='portal-upload-download')portal_upload_download($admin);
 if($page==='portal-download')portal_download($portalClient);
 if($page==='download')document_download($admin);
@@ -169,7 +172,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='portal_password')portal_password($portalClient);
   if(in_array($action,['portal_cancel_appointment','portal_reschedule','portal_quote_decide','portal_upload'],true))selfservice_action($action,$portalClient);
   if($action!=='public_book'&&!$admin)throw new RuntimeException('Acceso restringido.');
-  if($action==='logout'){$_SESSION=[];session_destroy();redirect('home');}
+  if($action==='logout'){audit('logout');$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
    case 'vf_queue_add':
@@ -361,5 +364,5 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='cases'):?><h1>Expedientes</h1><section><h2>Abrir expediente</h2><?=form('case').lookup_field('client','Cliente','clients',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0)).selectField('staff','Responsable',options(rows('SELECT * FROM staff ORDER BY name'))).field('title','Asunto').field('due','Vencimiento','date',false)?><label>Notas<textarea name="notes" maxlength="5000"></textarea></label><button>Abrir expediente</button></form></section><section><h2>Expedientes registrados</h2><?php foreach(cases_listing() as $r):?><article class="record"><strong><a href="?p=cases&amp;id=<?=e($r['id'])?>">EXP-<?=e(sprintf('%06d',$r['id']))?> · <?=e($r['title'])?></a></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['status'])?> · <?=e($r['due'])?></p><p><?=e($r['notes'])?></p><?=form('case_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Nuevo estado',enums(['Abierto','En tramitación','Pendiente de cliente','Cerrado']))?><button>Actualizar</button></form></article><?php endforeach;?></section>
 <?php elseif($page==='availability'):?><h1>Disponibilidad de profesionales</h1><?php render_availability();?>
 <?php elseif($page==='agenda'):?><h1>Agenda y citas</h1><?php require_once __DIR__.'/calendar.php'; render_calendar();?><section><h2>Nueva cita</h2><?=form('book').lookup_field('client','Cliente','clients',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0)).selectField('staff','Profesional',options(rows('SELECT * FROM staff ORDER BY name'))).selectField('service','Servicio',options(rows('SELECT * FROM services ORDER BY name'))).field('date','Fecha','date',true,date('Y-m-d')).field('time','Hora','time').selectField('mode','Modalidad',enums(['Presencial','Telefónica','Videollamada']))?><button>Registrar cita</button></form></section><section id="agenda-list"><h2>Agenda cronológica</h2><form method="get" class="filter"><input type="hidden" name="p" value="agenda"><?=field('date','Filtrar por día','date',false,is_string($_GET['date']??null)?$_GET['date']:'')?><button>Filtrar</button><a href="?p=agenda">Ver todas</a></form><?php $filter=is_string($_GET['date']??null)&&day($_GET['date'])?$_GET['date']:null;foreach(appointment_listing($filter) as $r):?><article class="record" id="cita-<?=e($r['id'])?>"><strong><?=e($r['starts'])?> – <?=e(substr($r['ends'],11))?> · <?=e($r['service'])?></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['mode'])?> · <b><?=e($r['status'])?></b></p><?php if(!$r['client_id']):?><p><?=e($r['contact_email'])?> · <?=e($r['contact_phone'])?></p><?php endif;if(in_array($r['status'],['Pendiente','Confirmada'],true)):?><?=form('appointment_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Cambiar estado',enums(['Confirmada','Cancelada','Realizada','No presentada']))?><button>Actualizar cita</button></form><?php endif;render_appointment_corrections($r);?></article><?php endforeach;?></section>
-<?php elseif($page==='audit'):?><h1>Registro de actividad</h1><section><?php table(['Fecha','Acción','Entidad','Registro'],rows('SELECT at,action,entity,entity_id FROM audit ORDER BY id DESC LIMIT 200'));?></section><?php endif;?>
+<?php elseif($page==='audit'):?><h1>Registro de actividad</h1><section><?php table(['Fecha','Actor','ID actor','Acción','Entidad','Registro'],rows('SELECT at,actor_type,actor_id,action,entity,entity_id FROM audit ORDER BY id DESC LIMIT 200'));?></section><?php endif;?>
 </main><footer>Despacho360 · Versión piloto 1.0.0-RC1</footer></div></body></html>
