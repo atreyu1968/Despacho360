@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from endurance import endurance
 ROOT=Path(__file__).resolve().parents[1]
 metrics={}
 def timed(name,fn):
@@ -152,6 +153,9 @@ with tempfile.TemporaryDirectory(prefix="despacho360-load-") as data:
                 assert db.execute("SELECT sum(amount_cents) FROM finance_payments WHERE doc_id=1").fetchone()[0]==10700
                 assert db.execute("PRAGMA quick_check").fetchone()[0]=="ok"
                 assert not db.execute("PRAGMA foreign_key_check").fetchall()
+            if os.environ.get("DESPACHO_ENDURANCE")=="1":
+                result=endurance(base,browser,get,prepare,submit,post,dbpath,server,today,date)
+                (ROOT/"endurance-results.json").write_text(json.dumps(result,indent=2))
             print(json.dumps({"dataset":{"clients":5000,"staff":20,"appointments":50000,"cases":10000,"finance_docs":10000,"tasks":10000},"metrics":metrics,"concurrency":{"bookings":"1 accepted / 7 rejected","payments":"1 accepted / 1 rejected"}},ensure_ascii=False,indent=2))
             if os.environ.get("GITHUB_ACTIONS")=="true":
                 (ROOT/"load-results.json").write_text(json.dumps(metrics,indent=2))
