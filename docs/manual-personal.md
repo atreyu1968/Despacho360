@@ -1,11 +1,15 @@
-# Manual del personal — Despacho360
+# Manual del personal — Despacho360 1.0.0-RC1
 
 ## 1. Acceso individual
 El administrador debe habilitar una cuenta desde Profesionales, seleccionar el perfil e indicar el correo de acceso y una contraseña inicial. Comunique la contraseña por un canal seguro y cámbiela al iniciar sesión.
 
 Acceda a la dirección del despacho con la ruta `/?p=team`. No utilice las credenciales de administración. La sesión individual tiene una duración máxima de ocho horas. Cierre sesión al terminar, especialmente en equipos compartidos.
 
+[Pantalla de acceso individual](capturas/31-acceso-personal.png).
+
 ## 2. Profesional
+
+[Área de trabajo del profesional](capturas/32-personal-profesional.png).
 ### Consultar la agenda
 En Mis citas se muestran las citas asignadas a su cuenta. Las reservas se gestionan por recepción o administración.
 ### Gestionar expedientes
@@ -18,6 +22,8 @@ En Mis tareas, pulse Completar o Reabrir. Solo se modifican tareas asignadas a s
 No se conceden permisos sobre el archivo documental, notas internas de administración, facturación, claves API, gestión de clientes ni configuración general.
 
 ## 3. Recepción
+
+[Área de recepción](capturas/32-personal-recepcion.png).
 ### Registrar citas
 Abra Nueva cita, seleccione un cliente ya registrado, profesional, servicio, fecha, hora y modalidad. Compruebe la identidad y solicitud del cliente antes de marcar la confirmación. El sistema verifica horario, bloqueos y conflictos en el servidor. La cita queda confirmada.
 ### Confirmar solicitudes
@@ -28,6 +34,8 @@ Seleccione Cancelada y confirme haber comprobado la solicitud. Se conserva el re
 No puede abrir fichas completas, modificar expedientes, asignar profesionales a expedientes, crear cuentas, consultar documentos económicos o acceder a archivos privados. La reprogramación administrativa sigue reservada al administrador; también existe autoservicio del cliente.
 
 ## 4. Dirección
+
+[Indicadores de dirección](capturas/73-personal-direccion.png).
 El perfil Dirección presenta indicadores agregados del despacho, expedientes abiertos por departamento y seguimiento económico interno (importes registrados, cobrados y pendientes). No muestra registros individuales ni sustituye la contabilidad oficial.
 
 ## 5. Seguridad
@@ -48,4 +56,4 @@ Use contraseñas exclusivas, no comparta credenciales y cierre sesión. Si cambi
 | Indicadores económicos agregados | No | No | Sí |
 | Administración general | No | No | No |
 
-Este manual describe el alcance de la versión piloto v0.18.0. Las cuentas profesionales tienen perfiles fijos, no un editor arbitrario de permisos. Consulte la galería de capturas reales en el repositorio y utilice datos ficticios hasta finalizar la auditoría de seguridad.
+Este manual describe el alcance de la versión candidata 1.0.0-RC1. Las cuentas profesionales tienen perfiles fijos, no un editor arbitrario de permisos. Consulte la galería de capturas reales en el repositorio y utilice datos ficticios hasta finalizar la auditoría de seguridad.
