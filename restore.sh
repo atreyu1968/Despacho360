@@ -39,14 +39,17 @@ chmod 0750 "$stage"; chown www-data:www-data "$stage"
 sqlite_verified_backup "$src" "$stage/despacho.sqlite"
 chown www-data:www-data "$stage/despacho.sqlite"
 runuser -u www-data -- env DESPACHO_DATA_DIR="$stage" DESPACHO_ADMIN_HASH_FILE=/etc/despacho360/admin.hash php /opt/despacho360/public/index.php health-check
-sqlite3 "$stage/despacho.sqlite" 'PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode=DELETE;' >/dev/null
+sqlite3 -batch -bail "$stage/despacho.sqlite" 'PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode=DELETE;' >/dev/null
 # Suspend integrations in restored database: old queued messages must not be sent.
-sqlite3 "$stage/despacho.sqlite" "UPDATE mail_config SET enabled=0; UPDATE ai_settings SET enabled=0; UPDATE mail_outbox SET status='Revisar' WHERE status IN ('Pendiente','En proceso');"
+sqlite3 -batch -bail "$stage/despacho.sqlite" "UPDATE mail_config SET enabled=0; UPDATE ai_settings SET enabled=0; UPDATE mail_outbox SET status='Revisar' WHERE status IN ('Pendiente','En proceso');"
 chown www-data:www-data "$stage/despacho.sqlite"
 chmod 0600 "$stage/despacho.sqlite"
 rm -f -- "$dir/despacho.sqlite-wal" "$dir/despacho.sqlite-shm"
 mv -- "$stage/despacho.sqlite" "$dir/despacho.sqlite"
 rmdir "$stage"
+php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;' > "$dir/session.epoch"
+chown root:www-data "$dir/session.epoch"
+chmod 0640 "$dir/session.epoch"
 # Revoke old PHP sessions in the dedicated session directory if configured.
 if [[ -d "$dir/sessions" ]]; then find "$dir/sessions" -maxdepth 1 -type f -name 'sess_*' -delete; fi
 systemctl start "$fpm"
