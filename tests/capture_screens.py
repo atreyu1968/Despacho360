@@ -291,6 +291,14 @@ with tempfile.TemporaryDirectory() as data:
                     document=Path(folder)/"demo.pdf"
                     document.write_bytes(response.body())
                     subprocess.run(["pdftoppm","-f","1","-l","1","-r","120","-png","-singlefile",str(document),str(output/name)],check=True,timeout=30)
+            submit("fiscal","fiscal_config",dict(issuer_name="Despacho de prueba",issuer_tax="DEMO-EMISOR",issuer_address="Domicilio ficticio",territory="Canarias"))
+            submit("fiscal","fiscal_series",dict(code="DEMO"))
+            page.goto(url+"?p=fiscal&doc=2")
+            capture("60-facturacion-prevalidacion")
+            submit("fiscal&doc=2","fiscal_simulate",dict(series_id="1",confirm=True))
+            capture("61-registro-simulacion")
+            submit("fiscal-adjust","fiscal_adjust",dict(original_id="1",kind="Diferencias",reason="Reducción de honorarios ficticia",base="-50",retention="-7,50",confirm=True))
+            capture("62-rectificaciones-simuladas")
             browser.close()
     finally:
         server.terminate()
