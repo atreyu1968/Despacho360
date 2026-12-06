@@ -584,3 +584,10 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - [Auditoría visual y usabilidad](docs/auditoria-visual-rc1.md). Nuevo ensayo Chromium en 1440×900, 1280×720, 768×1024, 390×844 y 360×800, con medición de anchuras y comprobación del menú móvil.
 - [Ejecución de pruebas 47709336345](https://github.com/atreyu1968/Despacho360/actions/runs/47709336345). Capturas 76–80 previstas en el flujo automático. Resultado pendiente de confirmación.
 - Las pruebas no equivalen a certificación de accesibilidad ni a validación en dispositivos físicos. El paquete RC1 anterior no contiene estas mejoras.
+
+## Estabilidad y contención de escritura RC1
+
+- [Auditoría de estabilidad](docs/auditoria-estabilidad-rc1.md): [ejecución 47709720512](https://github.com/atreyu1968/Despacho360/actions/runs/47709720512), seis sesiones y 576 operaciones sin errores en 4,08 segundos. Se amplía la duración mínima a un minuto; nueva prueba pendiente.
+- Análisis documental fuera del bloqueo de escritura, revalidando estado, ámbito, sesión y huella cuando procede. Pendiente comprobar las regresiones y medir análisis reales concurrentes.
+- Auditoría visual: se corrige una expectativa incorrecta del menú administrativo en la ayuda pública y se conserva el diagnóstico incremental; pendiente una ejecución completa.
+- No se ha validado una instalación de producción, un túnel real ni la emisión fiscal.
