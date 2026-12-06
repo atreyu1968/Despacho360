@@ -1,0 +1,30 @@
+name: Estabilidad del piloto
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/endurance.py'
+      - '.github/workflows/endurance.yml'
+permissions:
+  contents: read
+jobs:
+  stability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-sqlite3
+      - name: Ejecutar carga mixta sostenida y verificar registros
+        env:
+          DESPACHO_ENDURANCE: '1'
+        run: python3 tests/load_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: despacho360-endurance-metrics
+          path: |
+            endurance-results.json
+            load-results.json
+          if-no-files-found: error
