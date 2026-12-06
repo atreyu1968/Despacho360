@@ -14,6 +14,14 @@ function vf_correction_scenarios():array{
  'rejected'=>['label'=>'Subsanación tras rechazo de alta inicial','prefix'=>'SIM-REC','records'=>[
  ['number'=>'01','type'=>'F1','base'=>100000,'tax'=>7000,'description'=>'Servicio ficticio','external'=>'SIM-REF-ERRATA'],
  ['number'=>'01','type'=>'F1','base'=>100000,'tax'=>7000,'description'=>'Servicio ficticio','external'=>'SIM-REF-CORREGIDA','sub'=>'S','rejected'=>'X']]]
+ ,
+ 'cancel-rejected'=>['label'=>'Anulación tras rechazo previo','prefix'=>'SIM-ANR','records'=>[
+ ['number'=>'01','type'=>'F1','base'=>100000,'tax'=>7000,'description'=>'Alta ficticia aceptada'],
+ ['number'=>'01','type'=>'Anulación','cancel'=>true],
+ ['number'=>'01','type'=>'Anulación','cancel'=>true,'no_prior'=>'N','rejected'=>'S']]],
+ 'cancel-absent'=>['label'=>'Anulación sin registro previo en AEAT','prefix'=>'SIM-ANA','records'=>[
+ ['number'=>'01','type'=>'F1','base'=>100000,'tax'=>7000,'description'=>'Alta ficticia rechazada'],
+ ['number'=>'01','type'=>'Anulación','cancel'=>true,'no_prior'=>'S','rejected'=>'N']]]
  ];
 }
 function vf_correction_amount(int $c):string{
@@ -30,8 +38,18 @@ function vf_correction_fixture(string $scenario):string{
  foreach($s['records'] as $i=>$r){
   $number=$s['prefix'].'-'.$r['number'];
   $date=isset($r['rect'])?'02-01-2024':'01-01-2024';
-  $timestamp=$i===0?'2024-01-01T10:00:00+00:00':'2024-01-02T10:00:00+00:00';
+  $timestamp=sprintf('2024-01-%02dT10:00:00+00:00',$i+1);
   $id=['IDEmisorFactura'=>$issuer,'NumSerieFactura'=>$number,'FechaExpedicionFactura'=>$date];
+  if(!empty($r['cancel'])){
+   $cancelId=['IDEmisorFacturaAnulada'=>$issuer,'NumSerieFacturaAnulada'=>$number,'FechaExpedicionFacturaAnulada'=>$date];
+   $xml.='<sfLR:RegistroFactura><sf:RegistroAnulacion>'.vf_xml_value('IDVersion','1.0').'<sf:IDFactura>'.vf_xml_values($cancelId).'</sf:IDFactura>';
+   if(isset($r['no_prior']))$xml.=vf_xml_values(['SinRegistroPrevio'=>$r['no_prior'],'RechazoPrevio'=>$r['rejected']]);
+   $xml.='<sf:Encadenamiento><sf:RegistroAnterior>'.vf_xml_values($previous).'</sf:RegistroAnterior></sf:Encadenamiento>';
+   $xml.='<sf:SistemaInformatico>'.vf_xml_values(['NombreRazon'=>'PRODUCTOR FICTICIO DE PRUEBA','NIF'=>$issuer,'NombreSistemaInformatico'=>'Despacho360 laboratorio','IdSistemaInformatico'=>'D3','Version'=>'1.0.0-RC1-SIM','NumeroInstalacion'=>'SIM-'.$scenario,'TipoUsoPosibleSoloVerifactu'=>'S','TipoUsoPosibleMultiOT'=>'N','IndicadorMultiplesOT'=>'N']).'</sf:SistemaInformatico>';
+   $hash=vf_hash('anulacion',$cancelId+['Huella'=>$previous['Huella'],'FechaHoraHusoGenRegistro'=>$timestamp]);
+   $xml.=vf_xml_values(['FechaHoraHusoGenRegistro'=>$timestamp,'TipoHuella'=>'01','Huella'=>$hash]).'</sf:RegistroAnulacion></sfLR:RegistroFactura>';
+   $previous=$id+['Huella'=>$hash];continue;
+  }
   $xml.='<sfLR:RegistroFactura><sf:RegistroAlta>'.vf_xml_value('IDVersion','1.0').'<sf:IDFactura>'.vf_xml_values($id).'</sf:IDFactura>';
   if(isset($r['external']))$xml.=vf_xml_value('RefExterna',$r['external']);
   $xml.=vf_xml_value('NombreRazonEmisor',$name);
@@ -65,10 +83,10 @@ function vf_correction_download(bool $admin):never{
  echo vf_correction_fixture($scenario);exit;
 }
 function render_vf_corrections():void{
- echo '<section><h2>Rectificaciones y subsanaciones · ejemplos XML</h2><p class="muted">Cuatro escenarios independientes con IGIC del 7 %, datos ficticios y encadenamiento propio. Los estados de aceptación y rechazo son hipótesis, no respuestas reales. No se modifican facturas ni registros económicos. NO REMITIR.</p>';
+ echo '<section><h2>Rectificaciones y subsanaciones · ejemplos XML</h2><p class="muted">Seis escenarios independientes con IGIC del 7 %, datos ficticios y encadenamiento propio. Los estados de aceptación y rechazo son hipótesis, no respuestas reales. No se modifican facturas ni registros económicos. NO REMITIR.</p>';
  foreach(vf_correction_scenarios() as $key=>$s){
   echo '<article class="record"><h3>'.e($s['label']).'</h3>';
-  table(['Referencia','Tipo','Base','Cuota','Total'],array_map(fn($r)=>[$s['prefix'].'-'.$r['number'],$r['type'].(isset($r['rect'])?' / '.$r['rect']:''),finance_money($r['base']),finance_money($r['tax']),finance_money($r['base']+$r['tax'])],$s['records']));
+  table(['Referencia','Tipo','Base','Cuota','Total'],array_map(fn($r)=>[$s['prefix'].'-'.$r['number'],$r['type'].(isset($r['rect'])?' / '.$r['rect']:''),isset($r['base'])?finance_money($r['base']):'—',isset($r['tax'])?finance_money($r['tax']):'—',isset($r['base'])?finance_money($r['base']+$r['tax']):'—'],$s['records']));
   echo '<a class="button" href="?p=vf-correction-xml&amp;scenario='.e($key).'">Descargar XML de laboratorio</a></article>';
  }
  echo '</section>';
