@@ -605,3 +605,10 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - Cuatro casos independientes de laboratorio: R1/I, R1/S, subsanación de alta aceptada y subsanación tras rechazo inicial. IGIC 7 %, referencias SIM, huellas encadenadas, descargas administrativas. No se usan datos de clientes ni se remite XML.
 - [Manual de casos](docs/verifactu-rectificaciones-xml.md) · [Validación oficial XSD 47710800477](https://github.com/atreyu1968/Despacho360/actions/runs/47710800477) · [Regresión de permisos 47710806617](https://github.com/atreyu1968/Despacho360/actions/runs/47710806617): satisfactorias.
 - La validación no equivale a conformidad fiscal ni a aceptación en la AEAT. El módulo fiscal sigue bloqueado para emisión real. Pendientes: subsanaciones de anulaciones, reconciliación de respuestas reales, flujo de remisión, revisión independiente y paquete actualizado.
+
+## Anulaciones y conciliación RC1
+
+- Seis casos XML de laboratorio: los cuatro anteriores y anulación por rechazo previo y sin registro previo en AEAT. [Validación oficial XSD 47711212195](https://github.com/atreyu1968/Despacho360/actions/runs/47711212195) satisfactoria, incluidas huellas independientes.
+- Conciliación individual de resultados sintéticos y revisión única del último intento final con nota y huella de evidencia. No modifica resultados, no convierte duplicados en aceptados automáticamente, no genera nuevos registros reales y no realiza remisiones.
+- [Manual de anulaciones y conciliación](docs/verifactu-anulaciones-conciliacion.md). Pruebas generales y capturas de la nueva revisión: [47711433561](https://github.com/atreyu1968/Despacho360/actions/runs/47711433561); conclusión pendiente de confirmación.
+- El laboratorio es local y no fiscal. La conexión autorizada, el flujo productivo y la revisión independiente siguen pendientes.
