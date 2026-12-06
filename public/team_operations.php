@@ -75,7 +75,7 @@ function render_direction_summary():void{
  echo '<section><h2>Actividad por departamento</h2>';
  table(['Departamento','Profesionales','Expedientes abiertos'],rows("SELECT coalesce(nullif(s.department,''),'Sin departamento'),count(DISTINCT s.id),count(x.id) FROM staff s LEFT JOIN cases x ON x.staff_id=s.id AND x.status<>'Cerrado' GROUP BY coalesce(nullif(s.department,''),'Sin departamento') ORDER BY 1"));
  echo '</section><section><h2>Seguimiento económico interno</h2>';
- $total=0;$paid=0;foreach(rows("SELECT id FROM finance_docs WHERE kind='Borrador de factura' AND status='Registrado'") as $r){$t=finance_totals((int)$r['id']);$total+=$t['total'];$paid+=$t['paid'];}
+ [$total,$paid]=registered_economy();
  table(['Indicador','Importe'],[['Registrado',finance_money($total)],['Cobrado',finance_money($paid)],['Pendiente',finance_money($total-$paid)]]);
  echo '<p class="muted">Indicadores agregados; no constituyen contabilidad oficial ni conceden acceso a registros individuales.</p></section>';
 }
