@@ -110,15 +110,13 @@ function document_download(bool $admin):never{
  echo $r['content'];exit;
 }
 function work_case_options(int $client,?int $selected=null):string{
- $opts='<option value="">Sin expediente</option>';
- foreach(rows('SELECT id,title FROM cases WHERE client_id=? ORDER BY id DESC',[$client]) as $r)$opts.='<option value="'.e($r['id']).'" '.($selected===(int)$r['id']?'selected':'').'>'.e($r['title']).'</option>';
- return '<label>Expediente<select name="case_id">'.$opts.'</select></label>';
+ return lookup_field('case_id','Expediente','client-cases',$selected??0,false,$client,'Sin expediente');
 }
 function work_upload_form(string $action):string{return '<form method="post" enctype="multipart/form-data">'.csrf().'<input type="hidden" name="action" value="'.e($action).'">';}
 function render_documents():void{
  $client=filter_var($_GET['client']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:0;
  $case=filter_var($_GET['case']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:null;
- echo '<h1>Archivo documental</h1><section><h2>Seleccionar cliente</h2><form method="get"><input type="hidden" name="p" value="documents">'.selectField('client','Cliente',options(rows('SELECT id,name FROM clients ORDER BY name'),'name',(int)$client)).'<button>Abrir archivo</button></form></section>';
+ echo '<h1>Archivo documental</h1><section><h2>Seleccionar cliente</h2><form method="get"><input type="hidden" name="p" value="documents">'.lookup_field('client','Cliente','clients',(int)$client).'<button>Abrir archivo</button></form></section>';
  if(!$client)return;
  if(!q('SELECT 1 FROM clients WHERE id=?',[$client])->fetchColumn()){echo '<section>Cliente inexistente.</section>';return;}
  if($case&&!q('SELECT 1 FROM cases WHERE id=? AND client_id=?',[$case,$client])->fetchColumn())$case=null;
