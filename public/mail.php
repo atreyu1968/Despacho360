@@ -68,6 +68,13 @@ function mail_action(string $action):never{
  }else throw new RuntimeException('Operación no disponible.');
  $_SESSION['notice']='Configuración de correo actualizada.';redirect('mail');
 }
+function mail_response_id(bool $received,int $http,string $raw):?string{
+ if(!$received||$http<200||$http>=300||strlen($raw)>262144)return null;
+ $response=json_decode($raw,true);
+ $id=is_array($response)?($response['id']??null):null;
+ if(!is_string($id)||trim($id)===''||strlen($id)>200||preg_match('/[\x00-\x1F\x7F]/',$id))return null;
+ return $id;
+}
 function mail_process(int $limit=10):int{
  global $db;
  $cfg=mail_cfg();$key=mail_api_key();
@@ -92,9 +99,8 @@ function mail_process(int $limit=10):int{
   $ch=curl_init('https://api.resend.com/emails');$raw='';
   curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>15,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Content-Type: application/json','Idempotency-Key: despacho360-'.hash('sha256',$r['event_key'].'|'.$r['created'])],CURLOPT_POSTFIELDS=>json_encode($payload,JSON_THROW_ON_ERROR),CURLOPT_WRITEFUNCTION=>function($ch,$chunk)use(&$raw){if(strlen($raw)+strlen($chunk)>262144)return 0;$raw.=$chunk;return strlen($chunk);}]);
   $received=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
-  $response=is_string($raw)?json_decode($raw,true):null;
-  $ok=$received!==false&&$http>=200&&$http<300&&is_string($response['id']??null)&&trim($response['id'])!==''&&strlen($response['id'])<=200;
-  q('UPDATE mail_outbox SET status=?,provider_id=?,error=? WHERE id=?',[$ok?'Aceptado por Resend':'Revisar',$ok?$response['id']:null,$ok?null:'HTTP '.$http.'; comprobar en Resend antes de reenviar.',$r['id']]);
+  $providerId=mail_response_id($received!==false,$http,$raw);$ok=$providerId!==null;
+  q('UPDATE mail_outbox SET status=?,provider_id=?,error=? WHERE id=?',[$ok?'Aceptado por Resend':'Revisar',$providerId,$ok?null:'HTTP '.$http.'; comprobar en Resend antes de reenviar.',$r['id']]);
   $count++;
  }
  return $count;
