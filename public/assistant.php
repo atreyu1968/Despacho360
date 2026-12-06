@@ -37,12 +37,27 @@ function assistant_generate(string $kind,string $context):string{
  curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>45,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Content-Type: application/json'],CURLOPT_POSTFIELDS=>$payload,CURLOPT_WRITEFUNCTION=>function($ch,$chunk)use(&$raw){if(strlen($raw)+strlen($chunk)>1048576)return 0;$raw.=$chunk;return strlen($chunk);}]);
  $ok=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
  if($ok===false||$http<200||$http>=300)throw new RuntimeException('No se pudo generar el borrador (HTTP '.$http.'). Compruebe la configuración y el saldo. No se reintenta automáticamente.');
- $r=json_decode($raw,true);$out=[];
- if(($r['status']??'')!=='completed')throw new RuntimeException('La respuesta no se completó. Reduzca el contexto o revise el límite de salida.');
- foreach($r['output']??[] as $item)if(($item['type']??'')==='message')foreach($item['content']??[] as $part)if(($part['type']??'')==='output_text'&&is_string($part['text']??null))$out[]=$part['text'];
- $result=trim(implode("\n",$out));if($result===''||strlen($result)>30000)throw new RuntimeException('La respuesta está vacía o supera el límite.');
+ return assistant_parse_response($raw);
+}
+function assistant_parse_response(string $raw):string{
+ if(strlen($raw)>1048576)throw new RuntimeException('La respuesta supera el límite.');
+ $r=json_decode($raw,true);
+ if(!is_array($r)||($r['status']??'')!=='completed'||!is_array($r['output']??null))throw new RuntimeException('La respuesta no se completó o no tiene un formato válido.');
+ $out=[];
+ foreach($r['output'] as $item){
+  if(!is_array($item)||($item['type']??'')!=='message')continue;
+  if(($item['role']??'')!=='assistant'||($item['status']??'')!=='completed'||!is_array($item['content']??null))throw new RuntimeException('Mensaje de respuesta incompleto o inesperado.');
+  foreach($item['content'] as $part){
+   if(!is_array($part))throw new RuntimeException('Contenido inesperado.');
+   if(($part['type']??'')==='refusal')throw new RuntimeException('El servicio no ha generado un borrador utilizable.');
+   if(($part['type']??'')==='output_text'&&is_string($part['text']??null))$out[]=$part['text'];
+  }
+ }
+ $result=trim(implode("\n",$out));
+ if($result===''||strlen($result)>30000)throw new RuntimeException('La respuesta está vacía o supera el límite.');
  return $result;
 }
+
 function assistant_action(string $action):never{
  if($action==='ai_config'){
   $model=req('model',100);$tokens=ident('max_tokens');$key=val('api_key',500);$enabled=val('enabled')==='1'?1:0;
