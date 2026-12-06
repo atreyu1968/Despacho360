@@ -23,3 +23,15 @@ Queda pendiente medir la contención durante análisis reales, revisar las carga
 La ejecución 47709336345 superó la integración pero falló por exigir menú administrativo en la ruta pública de ayuda. Se corrige el listado de rutas y se guarda el diagnóstico de forma incremental. Las ejecuciones intermedias se cancelaron al publicarse cambios. Se debe confirmar una ejecución completa antes de declarar superada la auditoría visual.
 
 El piloto sigue destinado a datos ficticios. La facturación fiscal real y la publicación abierta permanecen fuera del alcance validado.
+
+## Ensayo ampliado verificado
+
+[Ejecución 47709912968](https://github.com/atreyu1968/Despacho360/actions/runs/47709912968): 60,91 segundos, seis sesiones, 576 operaciones y cero errores. 480 consultas, 48 actuaciones y 48 cobros verificados en SQLite.
+
+| Operación | Mediana | P95 | Máximo |
+|---|---:|---:|---:|
+| Consulta | 6,71 ms | 24,59 ms | 44,62 ms |
+| Actuación | 8,50 ms | 26,94 ms | 32,32 ms |
+| Cobro | 6,93 ms | 16,44 ms | 30,13 ms |
+
+RSS agregado: inicio 161980 KiB, pico 168216 KiB, final 165096 KiB, 240 muestras. El ensayo no demuestra estabilidad durante horas ni bajo PHP-FPM en producción. Las modificaciones de contención documental no se han medido con archivos y ClamAV simultáneos.
