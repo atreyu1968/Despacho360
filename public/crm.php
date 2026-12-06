@@ -57,7 +57,7 @@ function render_crm():void{
  if(!$id){render_client_list();return;}
  $c=q("SELECT c.*,coalesce(p.kind,'Particular') kind,p.trade_name,p.address,p.postal_code,p.city,p.province,p.country,p.tax_regime,p.notes FROM clients c LEFT JOIN client_profiles p ON p.client_id=c.id WHERE c.id=?",[$id])->fetch();
  if(!$c){echo '<section>Cliente no encontrado. <a href="?p=clients">Volver</a></section>';return;}
- $tabs=['summary'=>'Resumen','data'=>'Datos y fiscalidad','contacts'=>'Contactos','appointments'=>'Citas','cases'=>'Expedientes','interactions'=>'Comunicaciones','documents'=>'Documentos','finance'=>'Economía'];
+ $tabs=['summary'=>'Resumen','data'=>'Datos y fiscalidad','contacts'=>'Contactos','appointments'=>'Citas','cases'=>'Expedientes','interactions'=>'Comunicaciones','documents'=>'Documentos','finance'=>'Economía','contracts'=>'Contratos'];
  $tab=is_string($_GET['tab']??null)&&isset($tabs[$_GET['tab']])?$_GET['tab']:'summary';
  echo '<p><a href="?p=clients">← Directorio de clientes</a></p><section class="crm-hero"><div class="crm-avatar">'.e(mb_safe_initial($c['name'])).'</div><div><span class="eyebrow">CLIENTE '.e(sprintf('%06d',$id)).' · '.e($c['kind']).'</span><h1>'.e($c['name']).'</h1><p>'.e(implode(' · ',array_filter([$c['tax_id'],$c['email'],$c['phone']]))).'</p></div><a class="button" href="'.e(crm_url($id,'data')).'">Editar ficha</a></section><nav class="crm-tabs">';
  foreach($tabs as $k=>$label)echo '<a class="cal-tab '.($tab===$k?'selected':'').'" href="'.e(crm_url($id,$k)).'">'.e($label).'</a>';
@@ -86,6 +86,8 @@ function render_crm():void{
   echo '</tbody></table></div></section>';
  }elseif($tab==='cases'){
   echo '<section><h2>Expedientes del cliente</h2><a class="button" href="?p=cases&amp;client='.e($id).'">Abrir expediente</a>';table(['Código','Asunto','Responsable','Estado','Vencimiento'],rows("SELECT printf('EXP-%06d',x.id),x.title,t.name,x.status,x.due FROM cases x JOIN staff t ON t.id=x.staff_id WHERE x.client_id=? ORDER BY x.id DESC",[$id]));echo '</section>';
+ }elseif($tab==='contracts'){
+  echo '<section><h2>Contratos del cliente</h2><a class="button" href="?p=contracts&amp;client='.e($id).'">Gestionar contratos</a>';table(['Servicio','Primer mes','Último mes','Estado','Cuota base mensual'],array_map(fn($r)=>[$r['title'],$r['first_month'],$r['last_month']?:'Indefinido',$r['status'],finance_money($r['amount_cents'])],rows('SELECT * FROM service_contracts WHERE client_id=? ORDER BY id DESC',[$id])));echo '</section>';
  }elseif($tab==='finance'){
   echo '<section><h2>Gestión económica del cliente</h2><a class="button" href="?p=finance&amp;client='.e($id).'">Abrir gestión económica</a>';table(['Referencia','Tipo','Estado','Fecha'],rows("SELECT id,kind,status,created FROM finance_docs WHERE client_id=? ORDER BY id DESC",[$id]));echo '</section>';
  }elseif($tab==='documents'){
