@@ -56,6 +56,7 @@ function work_upload():array{
  if(!isset($allowed[$mime]))throw new RuntimeException('Solo se admiten PDF, PNG y JPEG.');
  $name=preg_replace('/[^a-zA-Z0-9._-]/','_',basename((string)$f['name']));
  $name=substr(pathinfo($name,PATHINFO_FILENAME),0,100).'.'.$allowed[$mime];
+ scan_path($f['tmp_name']);
  $data=file_get_contents($f['tmp_name']);if($data===false)throw new RuntimeException('No se pudo leer el documento.');
  return [$name,$mime,$size,hash('sha256',$data),$data];
 }
