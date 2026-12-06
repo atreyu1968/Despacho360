@@ -21,7 +21,9 @@ function selfservice_action(string $action,int $client):never{
    if($action==='portal_cancel_appointment'&&val('confirm')!=='yes')throw new RuntimeException('Confirme la cancelación.');
    if($action==='portal_reschedule'){
     $start=local_datetime(req('date',10).'T'.req('time',5));
-    $end=$start->modify('+'.(int)$a['duration'].' minutes');
+    $minutes=(int)((strtotime($a['ends'])-strtotime($a['starts']))/60);
+    if($minutes<15||$minutes>240)throw new RuntimeException('Duración original no válida.');
+    $end=$start->modify('+'.$minutes.' minutes');
     if($start<=new DateTimeImmutable()||$start>new DateTimeImmutable('+90 days')||$start->format('Y-m-d H:i')===$a['starts']||!available((int)$a['staff_id'],$start,$end))throw new RuntimeException('Seleccione otra fecha y hora disponible.');
     if(q("SELECT 1 FROM appointments WHERE staff_id=? AND id<>? AND status IN ('Pendiente','Confirmada') AND starts<? AND ends>?",[$a['staff_id'],$id,$end->format('Y-m-d H:i'),$start->format('Y-m-d H:i')])->fetchColumn())throw new RuntimeException('Franja ocupada. Se mantiene la cita original.');
     q("INSERT INTO appointments(client_id,staff_id,service_id,starts,ends,status,mode,contact_name,contact_email,contact_phone,created) VALUES(?,?,?,?,?,'Pendiente',?,?,?,?,?)",[$client,$a['staff_id'],$a['service_id'],$start->format('Y-m-d H:i'),$end->format('Y-m-d H:i'),$a['mode'],$a['contact_name'],$a['contact_email'],$a['contact_phone'],date('c')]);
