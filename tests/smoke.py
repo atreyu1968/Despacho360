@@ -59,6 +59,17 @@ with tempfile.TemporaryDirectory() as data:
             assert "Cita registrada" in post(admin,"agenda","book",client="1",time="16:00",**common)
             slots=get(public,"booking&staff=1&service=1&date="+str(date))
             assert "Consultar horas disponibles" in slots and ">15:00</a>" in slots and ">14:15</a>" not in slots
+            # Private CRM: update details, search, contacts and communications.
+            assert "Ficha de cliente actualizada" in post(admin,"clients&id=1&tab=data","client_edit",client_id="1",name="Cliente fiscal ficticio",kind="Sociedad",tax_id="DEMO-123",tax_regime="IGIC",city="Adeje")
+            assert "Cliente fiscal ficticio" in get(admin,"clients&q=DEMO-123")
+            assert "Ya existe un cliente" in post(admin,"clients","client",name="Duplicado",tax_id="DEMO-123")
+            assert "Ficha de cliente actualizada" in post(admin,"clients&id=1&tab=contacts","contact_save",client_id="1",name="Contacto ficticio",role="Gerencia",email="contacto@example.invalid")
+            assert "Contacto ficticio" in get(admin,"clients&id=1&tab=contacts")
+            assert "Ficha de cliente actualizada" in post(admin,"clients&id=1&tab=interactions","interaction_add",client_id="1",channel="Llamada",subject="Consulta de prueba")
+            assert "Consulta de prueba" in get(admin,"clients&id=1&tab=summary")
+            assert "Expediente ficticio" in get(admin,"clients&id=1&tab=cases")
+            assert "Consulta" in get(admin,"clients&id=1&tab=appointments")
+            assert "Bienvenido" in get(public,"clients&id=1&tab=contacts")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
