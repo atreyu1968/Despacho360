@@ -3,7 +3,8 @@ declare(strict_types=1);
 date_default_timezone_set('Atlantic/Canary');
 ini_set('session.use_strict_mode','1');
 session_set_cookie_params(['httponly'=>true,'secure'=>getenv('DESPACHO_HTTPS')==='1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off'),'samesite'=>'Lax']);
-session_start();
+if(PHP_SAPI!=='cli')session_start();
+else $_SESSION=[];
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
@@ -13,6 +14,7 @@ $hash=getenv('DESPACHO_ADMIN_HASH');
 if (!$hash && getenv('DESPACHO_ADMIN_HASH_FILE')) {$hash=trim((string)@file_get_contents(getenv('DESPACHO_ADMIN_HASH_FILE')));}
 $dir=getenv('DESPACHO_DATA_DIR') ?: dirname(__DIR__).'/data';
 if (!$hash || !is_dir($dir) || !is_writable($dir)) {http_response_code(503); exit('Instalación pendiente: configure la contraseña y el directorio de datos.');}
+if(PHP_SAPI!=='cli'&&is_file($dir.'/maintenance.flag')){http_response_code(503);header('Retry-After: 120');exit('Mantenimiento del despacho. Inténtelo más tarde.');}
 $db=new PDO('sqlite:'.$dir.'/despacho.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
 $db->exec("CREATE TABLE IF NOT EXISTS clients(id INTEGER PRIMARY KEY,name TEXT NOT NULL,email TEXT,phone TEXT,tax_id TEXT);
@@ -77,9 +79,20 @@ brand_schema();
 require_once __DIR__.'/assistant.php';
 assistant_schema();
 $brand=brand_info();
-if(PHP_SAPI==='cli'&&($argv[1]??'')==='mail-worker'){echo 'Procesados: '.mail_process().PHP_EOL;exit;}
+if(PHP_SAPI==='cli'){
+ if(($argv[1]??'')==='health-check'){
+  if(q('PRAGMA quick_check')->fetchColumn()!=='ok'||q('PRAGMA foreign_key_check')->fetch())exit(1);
+  echo 'OK: esquema, SQLite y claves foráneas'.PHP_EOL;exit;
+ }
+ if(($argv[1]??'')==='mail-worker'){if(is_file($dir.'/maintenance.flag'))exit;echo 'Procesados: '.mail_process().PHP_EOL;exit;}
+ exit(1);
+}
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 $admin=($_SESSION['admin']??false)===true;
+if($admin&&(time()-(int)($_SESSION['admin_since']??0)>28800||time()-(int)($_SESSION['admin_last']??0)>1800)){
+ $_SESSION=[];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;
+}
+if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=in_array($page,['booking','portal','team'],true);
 $teamActor=team_identity();
@@ -98,7 +111,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='login'){
    throttle('login',10,900);
    if(!password_verify(req('password',1024),$hash))throw new RuntimeException('Credenciales incorrectas.');
-   session_regenerate_id(true);$_SESSION=[];$_SESSION['admin']=true;$_SESSION['csrf']=bin2hex(random_bytes(32));audit('login');redirect('home');
+   session_regenerate_id(true);$_SESSION=[];$_SESSION['admin']=true;$_SESSION['admin_since']=time();$_SESSION['admin_last']=time();$_SESSION['csrf']=bin2hex(random_bytes(32));audit('login');redirect('home');
   }
   if($action==='team_login')team_login();
   if($action==='team_logout'&&$teamActor)team_logout();
@@ -240,7 +253,7 @@ $nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilid
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.13.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.14.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
 <?php elseif($page==='team'):?><?php render_team($teamActor);?>
