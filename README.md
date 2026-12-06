@@ -1,8 +1,8 @@
-# Despacho360 · 1.0.0-rc.1 (piloto)
+# Despacho360 · 1.0.0-rc.2 (piloto)
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
-## Funciones disponibles (1.0.0-rc.1)
+## Funciones disponibles (1.0.0-rc.2)
 
 - CRM: fichas de clientes, contactos, interacciones, expedientes y archivo documental con versiones.
 - Agenda gráfica diaria, semanal y mensual, disponibilidad individual, bloqueos, reservas públicas y reprogramación.
@@ -612,3 +612,10 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - Conciliación individual de resultados sintéticos y revisión única del último intento final con nota y huella de evidencia. No modifica resultados, no convierte duplicados en aceptados automáticamente, no genera nuevos registros reales y no realiza remisiones.
 - [Manual de anulaciones y conciliación](docs/verifactu-anulaciones-conciliacion.md). Pruebas generales y capturas de la nueva revisión: [47711433561](https://github.com/atreyu1968/Despacho360/actions/runs/47711433561); conclusión pendiente de confirmación.
 - El laboratorio es local y no fiscal. La conexión autorizada, el flujo productivo y la revisión independiente siguen pendientes.
+
+## Segunda candidatura RC2
+
+- [Notas de distribución RC2](docs/notas-rc2.md), con las evidencias previas y condiciones de aceptación.
+- Revisión económica: cálculo en céntimos compartido, validación de conceptos y saldo antes de registrar operaciones, protección de presupuestos caducados y exportación con agregados independientes.
+- Conciliación fiscal y pruebas visuales: [47711433561](https://github.com/atreyu1968/Despacho360/actions/runs/47711433561) satisfactoria. Capturas [81](docs/capturas/81-verifactu-rectificaciones-xml.png), [82](docs/capturas/82-verifactu-conciliacion.png) y [83](docs/capturas/83-verifactu-revision-registrada.png) publicadas.
+- La RC2 se prepara como piloto, no versión definitiva de producción. Las pruebas nuevas de revisión económica y del paquete deben confirmarse en Actions. Se mantienen bloqueados la emisión fiscal y el tratamiento de datos reales.
