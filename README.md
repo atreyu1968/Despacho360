@@ -1,4 +1,4 @@
-# Despacho360 · v0.13.0 piloto
+# Despacho360 · v0.14.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -312,3 +312,35 @@ La publicación de estas capturas requiere una ejecución satisfactoria de CI. L
 - [Borrador revisado](docs/capturas/47-asistente-borrador.png)
 
 La publicación depende de CI. La aplicación sigue siendo un piloto para datos ficticios.
+
+## Consolidación y mantenimiento v0.14.0
+
+[Revisión interna de seguridad y requisitos pendientes](docs/revision-seguridad-v0.14.md).
+
+### Copia manual
+
+```bash
+sudo bash /opt/despacho360/backup.sh
+```
+
+Genera una copia SQLite consistente y verificada en `/var/backups/despacho360`, con permisos privados y fichero SHA-256. Incluye documentos almacenados en SQLite. No incluye credenciales API, configuración del servidor ni contraseña de administración. Conserve copias externas cifradas y controle acceso y retención.
+
+### Restauración (solo instancia de pruebas/dedicada)
+
+```bash
+sudo bash /opt/despacho360/restore.sh /var/backups/despacho360/NOMBRE-DE-COPIA.sqlite
+```
+
+Requiere introducir RESTAURAR, comprueba el hash y crea una copia de rescate si existen datos. Detiene PHP-FPM y el temporizador de correo; comprueba el esquema sobre una copia de la restauración. Revoca sesiones, desactiva Resend e IA y deja mensajes pendientes para revisión. No reactiva el temporizador automáticamente. El hash permite detectar cambios accidentales, no acredita autenticidad.
+
+### Actualización
+
+```bash
+sudo bash /opt/despacho360/update.sh
+```
+
+El nuevo actualizador valida el código y una copia de la base antes de activar mantenimiento. Realiza una copia previa, actualiza mediante fast-forward y ejecuta el diagnóstico con el usuario www-data. Ante un fallo posterior a activar mantenimiento, deja la instancia cerrada; no reabre ni revierte cambios de datos automáticamente. Revisar la copia y el servicio antes de recuperar. No usar sobre un servidor PHP-FPM compartido.
+
+**Primera transición desde una versión anterior:** el actualizador anterior no contiene estas comprobaciones. Haga una copia manual consistente y pruebe primero en una instancia desechable. Para instalaciones nuevas, install.sh configura el directorio de sesiones dedicado y PHP cURL; en instalaciones existentes, revise manualmente el pool FPM y la extensión cURL. Antes de exposición pública, configure HTTPS y cookies Secure.
+
+El ciclo completo con systemd/Ubuntu está pendiente de prueba real. Las nuevas comprobaciones de CI no sustituyen esa prueba. La aplicación sigue siendo un piloto para datos ficticios.
