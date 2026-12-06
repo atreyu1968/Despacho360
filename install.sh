@@ -3,7 +3,7 @@ set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Ejecute como root"; exit 1; }
 [[ ! -e /opt/despacho360 ]] || { echo "Ya existe /opt/despacho360. Use update.sh."; exit 1; }
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y git nginx php-cli php-fpm php-sqlite3 php-curl sqlite3 util-linux
+DEBIAN_FRONTEND=noninteractive apt-get install -y git nginx php-cli php-fpm php-sqlite3 php-curl php-xml sqlite3 util-linux
 read -rsp 'Contraseña inicial de administrador (mínimo 12 caracteres): ' password; echo
 [[ ${#password} -ge 12 ]] || { echo 'Contraseña demasiado corta'; exit 1; }
 install -d -m 0750 -o www-data -g www-data /var/lib/despacho360
