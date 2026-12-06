@@ -101,6 +101,7 @@ require_once __DIR__.'/fiscal.php';
 fiscal_schema();
 require_once __DIR__.'/fiscal_adjust.php';
 fiscal_adjust_schema();
+require_once __DIR__.'/vf_technical.php';
 $brand=brand_info();
 if(PHP_SAPI==='cli'){
  if(($argv[1]??'')==='health-check'){
@@ -120,6 +121,7 @@ if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=in_array($page,['booking','portal','team'],true);
 $teamActor=team_identity();
+if($page==='vf-test-xml')vf_download($admin);
 if($page==='contract-pdf')contract_pdf($admin);
 if($page==='margin-pdf')margin_pdf($admin);
 if($page==='payment-pdf')payment_pdf($admin);
@@ -306,11 +308,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','procedures'=>'Plantillas de procedimientos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','fiscal'=>'Facturación · pruebas','fiscal-adjust'=>'Rectificaciones · pruebas','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','procedures'=>'Plantillas de procedimientos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','fiscal'=>'Facturación · pruebas','fiscal-adjust'=>'Rectificaciones · pruebas','vf-technical'=>'VERI*FACTU · laboratorio','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.21.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.22.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password').(mfa_info()['secret']!==''?field('code','Código de verificación (6 dígitos)'): '')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
 <?php elseif($page==='security'):?><?php render_security();?>
@@ -328,6 +330,7 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='services'):?><?php render_services();?>
 <?php elseif($page==='contracts'):?><?php render_contracts();?>
 <?php elseif($page==='reports'):?><?php render_reports();render_exports();?>
+<?php elseif($page==='vf-technical'):?><?php render_vf_technical();?>
 <?php elseif($page==='fiscal-adjust'):?><?php render_fiscal_adjust();?>
 <?php elseif($page==='fiscal'):?><?php render_fiscal();?>
 <?php elseif($page==='finance'):?><?php render_finance();?>
