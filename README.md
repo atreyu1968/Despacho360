@@ -1,4 +1,4 @@
-# Despacho360 · v0.24.0 piloto
+# Despacho360 · v0.25.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -488,3 +488,14 @@ El resultado de v0.22.0 (47703232660) fue satisfactorio. La v0.23.0 sigue siendo
 - Capturas previstas: [cola](docs/capturas/66-verifactu-cola.png), [lote pendiente](docs/capturas/67-verifactu-lote-pendiente.png), [respuesta parcial](docs/capturas/68-verifactu-respuesta-parcial.png).
 
 La ejecución XSD 47703837098 de v0.23.0 fue satisfactoria. Las nuevas pruebas del analizador y la cola se ejecutan mediante CI. Las respuestas son sintéticas y no han sido contrastadas con el XSD de respuesta oficial ni con un servicio real. El programa sigue siendo un piloto para datos ficticios.
+
+## Documento fiscal y QR de laboratorio — v0.25.0
+
+- Consulta de la especificación técnica QR AEAT 0.5.0 (10/12/2025). Constructor offline de URL de cotejo de pruebas con NIF, serie, fecha e importe y codificación de caracteres especiales. No abre ninguna URL ni genera códigos para facturas reales.
+- PDF de demostración con IGIC, datos ficticios y QR de texto fijo no tributario, símbolo de 35 mm y corrección de errores M. Advertencias de simulación y ausencia de remisión; no incorpora leyenda de factura verificable.
+- Prueba automatizada que decodifica el QR desde el PDF rasterizado. En instalaciones existentes ejecutar `sudo bash /opt/despacho360/enable-pdf.sh` para incorporar la dependencia python3-qrcode.
+- `check-vf-certificate.sh` permite inspeccionar fechas de caducidad y huella SHA-256 de un certificado público PEM sin clave privada y sin conexión. No verifica confianza, representación ni revocación.
+- [Documentación de QR y certificado](docs/verifactu-qr-y-certificado.md).
+- Capturas previstas: [laboratorio QR](docs/capturas/69-verifactu-qr-laboratorio.png) y [PDF de demostración](docs/capturas/70-documento-fiscal-demo.png).
+
+La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 queda pendiente de confirmación de CI y de inspección visual. No hay cliente de red, certificado privado almacenado, cotejo real ni emisión fiscal.
