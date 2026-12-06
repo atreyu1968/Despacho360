@@ -24,7 +24,7 @@ function access_expired(int $since,int $last,?int $now=null):bool{
  return $since<=0||$last<$since||$since>$now||$last>$now||$now-$since>28800||$now-$last>1800;
 }
 function access_private_read_routes():array{
- return ['lookup','vf-demo-pdf','vf-queue-xml','vf-fixture-xml','vf-test-xml','contract-pdf','margin-pdf','payment-pdf','export-xlsx','finance-pdf','case-pdf','export-csv','team-photo','portal-upload-download','portal-download','download','finance-print'];
+ return ['lookup','vf-demo-pdf','vf-queue-xml','vf-correction-xml','vf-fixture-xml','vf-test-xml','contract-pdf','margin-pdf','payment-pdf','export-xlsx','finance-pdf','case-pdf','export-csv','team-photo','portal-upload-download','portal-download','download','finance-print'];
 }
 function access_read_method(string $page):void{
  if(in_array($page,access_private_read_routes(),true)&&$_SERVER['REQUEST_METHOD']!=='GET'){
