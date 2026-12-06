@@ -264,6 +264,8 @@ with tempfile.TemporaryDirectory() as data:
             page.goto(url+"?p=agenda")
             page.locator("summary").filter(has_text="Reprogramar cita").first.click()
             capture("49-reprogramacion-administrativa")
+            page.goto(url+"?p=security")
+            capture("50-seguridad")
             browser.close()
     finally:
         server.terminate()
