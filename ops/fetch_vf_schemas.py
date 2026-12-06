@@ -9,6 +9,7 @@ from lxml import etree
 BASE="https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/"
 SOURCES={
     "SuministroLR.xsd":BASE+"SuministroLR.xsd",
+    "RespuestaSuministro.xsd":BASE+"RespuestaSuministro.xsd",
     "SuministroInformacion.xsd":BASE+"SuministroInformacion.xsd",
     "xmldsig-core-schema.xsd":"https://www.w3.org/TR/xmldsig-core/xmldsig-core-schema.xsd",
 }
