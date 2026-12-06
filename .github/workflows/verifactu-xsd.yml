@@ -1,0 +1,33 @@
+name: Validación XSD AEAT (pruebas)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/vf_xml.php'
+      - 'public/vf_technical.php'
+      - 'ops/fetch_vf_schemas.py'
+      - 'ops/validate_xml.py'
+      - 'tests/vf_xml_test.py'
+      - '.github/workflows/verifactu-xsd.yml'
+permissions:
+  contents: read
+jobs:
+  xsd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli python3-lxml
+      - name: Obtener exclusivamente esquemas públicos
+        run: /usr/bin/python3 ops/fetch_vf_schemas.py /tmp/vf-public-schemas
+      - name: Validar lote ficticio y rechazar un caso inválido
+        run: /usr/bin/python3 tests/vf_xml_test.py /tmp/vf-public-schemas/offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xsd-origen-y-huellas
+          path: /tmp/vf-public-schemas/
+          if-no-files-found: warn
