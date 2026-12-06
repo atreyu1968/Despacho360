@@ -12,11 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validar el commit que se va a distribuir
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-sqlite3 php-xml sqlite3 python3-reportlab python3-qrcode python3-openpyxl fonts-dejavu-core poppler-utils
+          find public -name '*.php' -print0 | xargs -0 -n1 php -l
+          for script in *.sh ops/*.sh tests/*.sh; do bash -n "$script"; done
+          php tests/finance_integrity.php
+          php tests/vf_soap_test.php
+          php tests/access_expiry.php
+          python3 tests/docs_links.py
+          python3 tests/smoke.py
       - name: Crear ZIP del commit exacto y verificar contenido
         run: |
           set -euo pipefail
           mkdir -p dist
-          name="Despacho360-1.0.0-rc.1-${GITHUB_SHA:0:12}.zip"
+          name="Despacho360-1.0.0-rc.2-${GITHUB_SHA:0:12}.zip"
           git archive --format=zip --prefix=Despacho360/ --output="dist/$name" "$GITHUB_SHA" README.md public ops docs tests install.sh update.sh backup.sh restore.sh enable-mail.sh enable-backup.sh enable-antivirus.sh enable-pdf.sh enable-xlsx.sh reset-mfa.sh check-vf-certificate.sh configure-tunnel.sh .github/workflows
           python3 - "$name" <<'PY'
           import sys, zipfile
@@ -29,7 +40,7 @@ jobs:
                   assert n.startswith("Despacho360/") and ".." not in p.parts
                   assert not any(part.lower() in (".env","admin.hash","openai.key","resend.key","session.epoch") for part in p.parts)
                   assert p.suffix.lower() not in (".sqlite",".db",".pem",".p12",".pfx",".key")
-              for required in ("README.md","install.sh","public/index.php","docs/manual-administracion.md","docs/manual-cliente.md","docs/protocolo-aceptacion-piloto.md"):
+              for required in ("README.md","install.sh","public/index.php","docs/manual-administracion.md","docs/manual-cliente.md","docs/protocolo-aceptacion-piloto.md","docs/notas-rc2.md","tests/finance_integrity.php"):
                   assert "Despacho360/"+required in names
           print("OK: ZIP íntegro, archivos esperados y exclusión de tipos de credenciales/datos.")
           PY
@@ -37,7 +48,7 @@ jobs:
           (cd dist && sha256sum "$name" > "$name.sha256")
       - uses: actions/upload-artifact@v4
         with:
-          name: Despacho360-1.0.0-rc.1-piloto
+          name: Despacho360-1.0.0-rc.2-piloto
           path: dist/
           if-no-files-found: error
           retention-days: 30
