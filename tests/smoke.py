@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Integration test: requires PHP CLI with pdo_sqlite and Python 3."""
+import datetime, http.cookiejar, os, re, socket, subprocess, tempfile, time, urllib.parse, urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+ROOT = Path(__file__).resolve().parents[1]
+def browser():
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def get(b,p):
+    return b.open(base+"?p="+p,timeout=5).read().decode()
+def post(b,p,action,**fields):
+    token=re.search(r'name="csrf" value="([^"]+)"',get(b,p)).group(1)
+    data=urllib.parse.urlencode(dict(csrf=token,action=action,**fields)).encode()
+    return b.open(base+"?p="+p,data,timeout=5).read().decode()
+with tempfile.TemporaryDirectory() as data:
+    env=dict(os.environ,DESPACHO_DATA_DIR=data,DESPACHO_ADMIN_HASH=subprocess.check_output(["php","-r","echo password_hash('Pilot-test-1234',PASSWORD_DEFAULT);"],text=True))
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0)); port=sock.getsockname()[1]
+    base=f"http://127.0.0.1:{port}/"
+    with tempfile.TemporaryFile() as logs:
+        server=subprocess.Popen(["php","-S",f"127.0.0.1:{port}","-t",str(ROOT/"public")],env=env,stdout=logs,stderr=logs)
+        try:
+            admin=browser(); public=browser()
+            for _ in range(50):
+                try: get(admin,"home"); break
+                except OSError: time.sleep(.1)
+            assert "Bienvenido" in get(public,"clients")
+            assert "Actividad del despacho" in post(admin,"home","login",password="Pilot-test-1234")
+            assert "Registro guardado" in post(admin,"clients","client",name="Cliente ficticio",email="cliente@example.invalid")
+            assert "Registro guardado" in post(admin,"staff","staff",name="Profesional ficticio")
+            assert "Registro guardado" in post(admin,"services","service",name="Consulta",duration="45",price="60")
+            assert "Registro guardado" in post(admin,"cases","case",client="1",staff="1",title="Expediente ficticio")
+            date=datetime.datetime.now(ZoneInfo("Atlantic/Canary")).date()+datetime.timedelta(days=1)
+            while date.weekday()>4: date+=datetime.timedelta(days=1)
+            common=dict(staff="1",service="1",date=str(date),mode="Presencial")
+            assert "Cita registrada" in post(admin,"agenda","book",client="1",time="09:00",**common)
+            details=dict(name="Solicitud ficticia",email="reserva@example.invalid",phone="000000000",consent="yes")
+            assert "Franja ocupada" in post(public,"booking","public_book",time="09:15",**common,**details)
+            assert "Solicitud registrada" in post(public,"booking","public_book",time="09:45",**common,**details)
+            assert "Estado actualizado" in post(admin,"agenda","appointment_status",id="2",status="Confirmada")
+            assert "Solicitud ficticia" in get(admin,"clients")
+            assert "Solicitud ficticia" not in get(public,"booking")
+            assert "Estado actualizado" in post(admin,"agenda","appointment_status",id="2",status="Cancelada")
+            assert "Solicitud registrada" in post(public,"booking","public_book",time="09:45",**common,**details)
+            print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
+        finally:
+            server.terminate();server.wait(timeout=5)
