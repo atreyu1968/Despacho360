@@ -95,6 +95,7 @@ require_once __DIR__.'/export.php';
 require_once __DIR__.'/procedures.php';
 procedures_schema();
 require_once __DIR__.'/pdf.php';
+require_once __DIR__.'/team_operations.php';
 $brand=brand_info();
 if(PHP_SAPI==='cli'){
  if(($argv[1]??'')==='health-check'){
@@ -138,6 +139,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='team_login')team_login();
   if($action==='team_logout'&&$teamActor)team_logout();
   if(in_array($action,['team_password','team_task'],true))team_self_action($action,$teamActor);
+  if(in_array($action,['team_record_action','team_case_progress','reception_book','reception_status'],true))team_operations($action,$teamActor);
   if($action==='portal_login')portal_login();
   if($action==='portal_logout'&&$portalClient)portal_logout();
   if($action==='portal_password')portal_password($portalClient);
@@ -293,7 +295,7 @@ $nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilid
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.17.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.18.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password').(mfa_info()['secret']!==''?field('code','Código de verificación (6 dígitos)'): '')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
 <?php elseif($page==='security'):?><?php render_security();?>
