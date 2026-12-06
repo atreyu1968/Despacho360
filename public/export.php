@@ -31,7 +31,7 @@ function export_csv(bool $admin):never{
  fclose($out);exit;
 }
 function render_exports():void{
- echo '<section><h2>Exportación de informes</h2><p class="muted">CSV UTF-8 separado por punto y coma, compatible con Excel y otras hojas de cálculo. Los ficheros pueden contener datos confidenciales; guárdelos de forma segura. No constituyen libros contables ni facturas fiscales.</p><div class="quick-links">';
- foreach(csv_exports() as $key=>$name)echo '<a href="?p=export-csv&amp;kind='.e($key).'">'.e($name).' · CSV ↓</a>';
+ echo '<section><h2>Exportación de informes</h2><p class="muted">Descargue CSV UTF-8 o Excel nativo (.xlsx). Los ficheros pueden contener datos confidenciales; guárdelos de forma segura. No constituyen libros contables ni facturas fiscales.</p><div class="quick-links">';
+ foreach(csv_exports() as $key=>$name)echo '<article class="record"><strong>'.e($name).'</strong><p><a href="?p=export-csv&amp;kind='.e($key).'">CSV ↓</a> · <a href="?p=export-xlsx&amp;kind='.e($key).'">Excel XLSX ↓</a></p></article>';
  echo '</div></section>';
 }
