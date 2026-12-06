@@ -268,6 +268,13 @@ with tempfile.TemporaryDirectory() as data:
             capture("50-seguridad")
             page.goto(url+"?p=reports")
             capture("51-exportacion-informes")
+            submit("procedures","procedure_new",dict(name="Alta y revisión de cliente",description="Plantilla de organización interna"))
+            submit("procedures","procedure_item",dict(kind="Tarea",title="Revisar ficha inicial",offset_days="0",priority="Alta"))
+            submit("procedures","procedure_item",dict(kind="Documento",title="Solicitar documentación de alta",offset_days="7",priority="Normal"))
+            page.goto(url+"?p=procedures")
+            capture("52-plantillas-procedimientos")
+            submit("procedures","procedure_apply",dict(case_id="1",base_date=day,confirm=True))
+            capture("53-expediente-procedimiento")
             browser.close()
     finally:
         server.terminate()
