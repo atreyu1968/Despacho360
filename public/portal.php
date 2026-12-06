@@ -83,7 +83,7 @@ function render_portal_admin():void{
  foreach(rows('SELECT v.id,v.version,v.filename,d.title,coalesce(s.version_id,0) shared FROM document_versions v JOIN documents d ON d.id=v.document_id LEFT JOIN portal_shares s ON s.version_id=v.id WHERE d.client_id=? ORDER BY d.id DESC,v.version DESC',[$client]) as $r){
   echo '<article class="record"><strong>'.e($r['title']).'</strong><p>'.e('Versión '.$r['version'].' · '.$r['filename'].' · '.($r['shared']?'Compartida':'Privada')).'</p>'.form('portal_share').'<input type="hidden" name="version_id" value="'.e($r['id']).'"><input type="hidden" name="share" value="'.($r['shared']?'0':'1').'"><button>'.($r['shared']?'Retirar acceso':'Compartir versión').'</button></form></article>';
  }
- echo '</section>';
+ echo '</section>';render_portal_review($client);
 }
 function render_portal(int $client):void{
  if(!$client){
@@ -98,18 +98,18 @@ function render_portal(int $client):void{
  if($tab==='summary'){
   echo '<div class="metrics">';
   foreach(['Citas confirmadas'=>["SELECT count(*) FROM appointments WHERE client_id=? AND status='Confirmada' AND starts>=?",[$client,date('Y-m-d H:i')]],'Expedientes abiertos'=>["SELECT count(*) FROM cases WHERE client_id=? AND status<>'Cerrado'",[$client]],'Documentos compartidos'=>['SELECT count(*) FROM portal_shares s JOIN document_versions v ON v.id=s.version_id JOIN documents d ON d.id=v.document_id WHERE d.client_id=?',[$client]],'Documentación pendiente'=>["SELECT count(*) FROM document_requests WHERE client_id=? AND status='Pendiente'",[$client]]] as $label=>[$sql,$params])echo '<article><small>'.e($label).'</small><strong>'.e(q($sql,$params)->fetchColumn()).'</strong></article>';
-  echo '</div><section><h2>Atención al cliente</h2><a class="button" href="?p=booking">Solicitar una cita</a><p class="muted">Las solicitudes realizadas con su cuenta quedan vinculadas a su ficha y pendientes de confirmación. Contacte con él para cambiar una cita.</p></section>';
+  echo '</div><section><h2>Atención al cliente</h2><a class="button" href="?p=booking">Solicitar una cita</a><p class="muted">Las solicitudes realizadas con su cuenta quedan vinculadas a su ficha y pendientes de confirmación. Puede cancelar o cambiar citas futuras desde Mis citas.</p></section>';
  }elseif($tab==='appointments'){
-  echo '<section><h2>Mis citas</h2>';table(['Fecha','Servicio','Modalidad','Estado'],rows('SELECT a.starts,s.name,a.mode,a.status FROM appointments a JOIN services s ON s.id=a.service_id WHERE a.client_id=? ORDER BY a.starts DESC',[$client]));echo '</section>';
+  render_portal_appointments($client);
  }elseif($tab==='cases'){
   echo '<section><h2>Mis expedientes</h2>';table(['Referencia','Asunto','Estado','Vencimiento'],rows("SELECT printf('EXP-%06d',id),title,status,due FROM cases WHERE client_id=? ORDER BY id DESC",[$client]));echo '<p class="muted">No se muestran notas ni actuaciones internas.</p></section>';
  }elseif($tab==='documents'){
   echo '<section><h2>Documentación compartida</h2>';
   foreach(rows('SELECT v.id,v.filename,v.version,d.title FROM portal_shares s JOIN document_versions v ON v.id=s.version_id JOIN documents d ON d.id=v.document_id WHERE d.client_id=? ORDER BY v.id DESC',[$client]) as $r)echo '<article class="record"><strong>'.e($r['title']).'</strong><p>'.e($r['filename'].' · versión '.$r['version']).'</p><a class="button" href="?p=portal-download&amp;version='.e($r['id']).'">Descargar</a></article>';
-  echo '</section><section><h2>Documentación pendiente</h2>';table(['Documento','Fecha límite','Estado'],rows("SELECT title,due,status FROM document_requests WHERE client_id=? AND status<>'Cancelado' ORDER BY id DESC",[$client]));echo '</section>';
+  echo '</section>';render_portal_requests($client);
  }elseif($tab==='finance'){
   echo '<section><h2>Mis presupuestos</h2><p class="muted">Solo presupuestos presentados, aceptados o rechazados; no se muestran borradores internos.</p>';
-  foreach(rows("SELECT * FROM finance_docs WHERE client_id=? AND kind='Presupuesto' AND status IN ('Presentado','Aceptado','Rechazado') ORDER BY id DESC",[$client]) as $r){$t=finance_totals((int)$r['id']);echo '<article class="record"><strong>'.e(finance_code($r).' · '.$r['status']).'</strong><p>'.e($r['created'].' · '.finance_money($t['total'])).'</p>';table(['Concepto','Cantidad','Base'],array_map(fn($l)=>[$l['description'],$l['quantity'],finance_money($l['base_cents'])],rows('SELECT * FROM finance_lines WHERE doc_id=? ORDER BY id',[$r['id']])));echo '</article>';}
+  foreach(rows("SELECT * FROM finance_docs WHERE client_id=? AND kind='Presupuesto' AND status IN ('Presentado','Aceptado','Rechazado') ORDER BY id DESC",[$client]) as $r){$t=finance_totals((int)$r['id']);echo '<article class="record"><strong>'.e(finance_code($r).' · '.$r['status']).'</strong><p>'.e($r['created'].' · '.finance_money($t['total'])).'</p>';table(['Concepto','Cantidad','Base','Impuesto','Retención'],array_map(fn($l)=>[$l['description'],$l['quantity'],finance_money($l['base_cents']),$l['tax_kind'].' '.finance_money($l['tax_cents']),finance_money($l['withholding_cents'])],rows('SELECT * FROM finance_lines WHERE doc_id=? ORDER BY id',[$r['id']])));echo '<p>Validez: '.e($r['due']?:'Sin fecha indicada').'</p>';render_quote_decision($r);echo '</article>';}
   echo '</section>';
  }else{
   echo '<section><h2>Cambiar contraseña</h2>'.form('portal_password').field('current','Contraseña actual','password').field('password','Nueva contraseña','password').field('repeat','Repita contraseña','password').'<button>Actualizar contraseña</button></form></section>';
