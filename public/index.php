@@ -92,6 +92,9 @@ corrections_schema();
 require_once __DIR__.'/security.php';
 security_schema();
 require_once __DIR__.'/export.php';
+require_once __DIR__.'/procedures.php';
+procedures_schema();
+require_once __DIR__.'/pdf.php';
 $brand=brand_info();
 if(PHP_SAPI==='cli'){
  if(($argv[1]??'')==='health-check'){
@@ -111,6 +114,8 @@ if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=in_array($page,['booking','portal','team'],true);
 $teamActor=team_identity();
+if($page==='finance-pdf')finance_pdf($admin);
+if($page==='case-pdf')case_pdf($admin);
 if($page==='export-csv')export_csv($admin);
 if($page==='brand-logo')brand_logo();
 if($page==='team-photo')team_photo_download($admin,$teamActor);
@@ -141,6 +146,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='logout'){$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
+   case 'procedure_new':
+   case 'procedure_item':
+   case 'procedure_remove':
+   case 'procedure_archive':
+   case 'procedure_apply':
+    procedure_action($action);
    case 'mfa_prepare':
    case 'mfa_enable':
    case 'mfa_disable':
@@ -278,11 +289,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','procedures'=>'Plantillas de procedimientos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.16.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.17.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password').(mfa_info()['secret']!==''?field('code','Código de verificación (6 dígitos)'): '')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
 <?php elseif($page==='security'):?><?php render_security();?>
@@ -303,6 +314,7 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='finance'):?><?php render_finance();?>
 <?php elseif($page==='mail'):?><?php render_mail();?>
 <?php elseif($page==='documents'):?><?php render_documents();?>
+<?php elseif($page==='procedures'):?><?php render_procedures();?>
 <?php elseif($page==='tasks'):?><?php render_tasks();?>
 <?php elseif($page==='cases'&&crm_id()):?><?php render_case_detail(crm_id());?>
 <?php elseif($page==='cases'):?><h1>Expedientes</h1><section><h2>Abrir expediente</h2><?=form('case').selectField('client','Cliente',options(rows('SELECT * FROM clients ORDER BY name'),'name',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0))).selectField('staff','Responsable',options(rows('SELECT * FROM staff ORDER BY name'))).field('title','Asunto').field('due','Vencimiento','date',false)?><label>Notas<textarea name="notes" maxlength="5000"></textarea></label><button>Abrir expediente</button></form></section><section><h2>Expedientes registrados</h2><?php foreach(rows('SELECT x.*,c.name client,s.name staff FROM cases x JOIN clients c ON c.id=x.client_id JOIN staff s ON s.id=x.staff_id ORDER BY x.id DESC') as $r):?><article class="record"><strong><a href="?p=cases&amp;id=<?=e($r['id'])?>">EXP-<?=e(sprintf('%06d',$r['id']))?> · <?=e($r['title'])?></a></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['status'])?> · <?=e($r['due'])?></p><p><?=e($r['notes'])?></p><?=form('case_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Nuevo estado',enums(['Abierto','En tramitación','Pendiente de cliente','Cerrado']))?><button>Actualizar</button></form></article><?php endforeach;?></section>
