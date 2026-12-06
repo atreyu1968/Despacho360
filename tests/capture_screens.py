@@ -161,6 +161,31 @@ with tempfile.TemporaryDirectory() as data:
             second.wait_for_load_state("networkidle")
             assert second.context.request.get(url+"?p=portal-download&version=1").status==404
             assert second.context.request.get(url+"?p=download&version=1").status==403
+            submit("organization","team_department",dict(name="Fiscal"))
+            submit("organization","team_site",dict(name="Sede central",address="Dirección ficticia"))
+            submit("staff&id=1","team_profile",dict(name="Profesional Demo Fiscal",department="Fiscal",site_id="1",position="Asesor fiscal"))
+            submit("staff&id=1","team_account",dict(email="staff1@example.invalid",password="DemoStaff123!",role="Profesional",enabled=True))
+            submit("staff&id=2","team_account",dict(email="staff2@example.invalid",password="DemoStaff123!",role="Recepción",enabled=True))
+            page.goto(url+"?p=staff&id=1")
+            photo=page.locator("form").filter(has=page.locator('input[name="action"][value="team_photo"]'))
+            photo.locator('[name="file"]').set_input_files({"name":"imagen-demo.png","mimeType":"image/png","buffer":png})
+            photo.locator("button").click()
+            page.wait_for_load_state("networkidle")
+            assert not page.locator(".message.error").count()
+            assert ctx.request.get(url+"?p=team-photo&id=1").body()==png
+            assert public.context.request.get(url+"?p=team-photo&id=1").status==403
+            capture("29-ficha-profesional")
+            page.goto(url+"?p=organization")
+            capture("30-organizacion")
+            for login,name in [("staff1@example.invalid","profesional"),("staff2@example.invalid","recepcion")]:
+                ep=browser.new_context(viewport={"width":1440,"height":1000},locale="es-ES").new_page()
+                ep.goto(url+"?p=team")
+                if name=="profesional": capture("31-acceso-personal",ep)
+                ep.locator('[name="email"]').fill(login)
+                ep.locator('[name="password"]').fill("DemoStaff123!")
+                ep.locator("button").click()
+                ep.wait_for_load_state("networkidle")
+                capture("32-personal-"+name,ep)
             browser.close()
     finally:
         server.terminate()
