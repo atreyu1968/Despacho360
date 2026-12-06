@@ -74,21 +74,31 @@ function render_contracts():void{
   echo '</details></article>';
  }echo '</section>';
 }
-function report_rows():array{
- $result=[];
- foreach(rows('SELECT x.id,x.title,c.name client FROM cases x JOIN clients c ON c.id=x.client_id ORDER BY x.id DESC') as $r){
-  $id=(int)$r['id'];
-  $revenue=(int)q("SELECT coalesce(sum(l.base_cents),0) FROM finance_lines l JOIN finance_docs d ON d.id=l.doc_id WHERE d.case_id=? AND d.kind='Borrador de factura' AND d.status='Registrado'",[$id])->fetchColumn();
-  $hours=rows('SELECT a.staff_id,sum(a.minutes) minutes,s.hourly_cents FROM case_actions a LEFT JOIN staff_costs s ON s.staff_id=a.staff_id WHERE a.case_id=? GROUP BY a.staff_id,s.hourly_cents',[$id]);
-  $minutes=0;$labor=0;$missing=false;
-  foreach($hours as $h){$minutes+=(int)$h['minutes'];if($h['hourly_cents']===null&&(int)$h['minutes']>0)$missing=true;else $labor+=intdiv((int)$h['minutes']*(int)$h['hourly_cents']+30,60);}
-  $expenses=(int)q('SELECT coalesce(sum(amount_cents),0) FROM case_expenses WHERE case_id=?',[$id])->fetchColumn();
-  $result[]=[$r['title'],$r['client'],finance_money($revenue),$minutes,$missing?'Incompleto':finance_money($labor),finance_money($expenses),$missing?'Sin estimar':finance_money($revenue-$labor-$expenses)];
- }return $result;
+function report_rows(?int $limit=null,int $offset=0):array{
+ // Aggregate by case and employee independently, preserving the original per-employee rounding.
+ $sql="WITH revenue AS (
+  SELECT d.case_id,sum(l.base_cents) cents FROM finance_docs d JOIN finance_lines l ON l.doc_id=d.id
+  WHERE d.kind='Borrador de factura' AND d.status='Registrado' AND d.case_id IS NOT NULL GROUP BY d.case_id
+ ), hours AS (
+  SELECT a.case_id,a.staff_id,sum(a.minutes) minutes,s.hourly_cents FROM case_actions a
+  LEFT JOIN staff_costs s ON s.staff_id=a.staff_id GROUP BY a.case_id,a.staff_id,s.hourly_cents
+ ), labor AS (
+  SELECT case_id,sum(minutes) minutes,sum(CASE WHEN hourly_cents IS NULL THEN 0 ELSE (minutes*hourly_cents+30)/60 END) cents,
+  max(CASE WHEN hourly_cents IS NULL AND minutes>0 THEN 1 ELSE 0 END) missing FROM hours GROUP BY case_id
+ ), expenses AS (SELECT case_id,sum(amount_cents) cents FROM case_expenses GROUP BY case_id)
+ SELECT x.title,c.name client,coalesce(r.cents,0) revenue,coalesce(l.minutes,0) minutes,
+ coalesce(l.cents,0) labor,coalesce(l.missing,0) missing,coalesce(e.cents,0) expenses
+ FROM cases x JOIN clients c ON c.id=x.client_id LEFT JOIN revenue r ON r.case_id=x.id
+ LEFT JOIN labor l ON l.case_id=x.id LEFT JOIN expenses e ON e.case_id=x.id ORDER BY x.id DESC";
+ if($limit!==null)$sql.=' LIMIT '.max(1,$limit).' OFFSET '.max(0,$offset);
+ return array_map(fn($r)=>[$r['title'],$r['client'],finance_money((int)$r['revenue']),(int)$r['minutes'],
+ $r['missing']?'Incompleto':finance_money((int)$r['labor']),finance_money((int)$r['expenses']),
+ $r['missing']?'Sin estimar':finance_money((int)$r['revenue']-(int)$r['labor']-(int)$r['expenses'])],rows($sql));
 }
 function render_reports():void{
  echo '<h1>Informes de dirección</h1><section><h2>Margen estimado por expediente</h2><a class="button" href="?p=margin-pdf">Descargar informe PDF</a><p class="muted">Base de documentos internos registrados menos costes directos y coste laboral estimado con las tarifas actuales. No incluye impuestos, retenciones, gastos generales ni ingresos no vinculados. No representa beneficio contable ni flujo de caja. Si falta alguna tarifa, no se calcula el margen.</p>';
- table(['Expediente','Cliente','Base registrada','Minutos','Coste laboral estimado','Otros costes','Margen estimado'],report_rows());
+ $count=(int)q('SELECT count(*) FROM cases')->fetchColumn();[$page,$last,$offset]=bounded_page($count);page_navigation($count,$page,$last,['p'=>'reports']);
+ table(['Expediente','Cliente','Base registrada','Minutos','Coste laboral estimado','Otros costes','Margen estimado'],report_rows(50,$offset));
  echo '</section><section><h2>Tarifas internas de coste</h2>'.form('staff_cost').selectField('staff_id','Profesional',options(rows('SELECT id,name FROM staff ORDER BY name'))).field('hourly','Coste por hora (€)').'<button>Guardar tarifa</button></form>';
  table(['Profesional','Coste por hora'],array_map(fn($r)=>[$r['name'],$r['hourly_cents']===null?'Sin configurar':finance_money($r['hourly_cents'])],rows('SELECT s.name,c.hourly_cents FROM staff s LEFT JOIN staff_costs c ON c.staff_id=s.id ORDER BY s.name')));
  echo '</section><section><h2>Otros costes directos</h2>'.form('case_expense').selectField('case_id','Expediente',options(rows('SELECT id,title FROM cases ORDER BY id DESC'),'title')).field('incurred_on','Fecha','date',true,date('Y-m-d')).field('description','Concepto').field('amount','Importe (€)').'<button>Registrar coste</button></form>';
