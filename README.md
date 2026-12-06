@@ -1,4 +1,4 @@
-# Despacho360 · v0.1.0 piloto
+# Despacho360 · v0.2.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -7,7 +7,7 @@ Sistema propio de gestión de despachos profesionales. Interfaz en castellano, a
 - Acceso de administrador con contraseña protegida mediante hash y sesiones.
 - Directorios: alta de clientes, profesionales y servicios.
 - Expedientes vinculados a cliente y profesional, notas, vencimiento y estados.
-- Agenda cronológica filtrable por fecha; citas internas y solicitudes públicas.
+- Agenda gráfica diaria, semanal y mensual con filtros por profesional y agenda cronológica filtrable por fecha; citas internas y solicitudes públicas.
 - Duración por servicio, modalidades presencial, telefónica y videollamada (registro, no integración de vídeo).
 - Validación de horario provisional L–V 09:00–17:00 y reservas hasta 90 días.
 - Protección contra solapamientos por profesional mediante transacción SQLite.
@@ -56,13 +56,13 @@ La prueba crea una base temporal e inicia el servidor local de PHP; no utiliza d
 
 ## Alcance y limitaciones
 
-Esta versión piloto es **monodespacho y monousuario administrador**. Se ha elegido PHP sin framework y SQLite para reducir dependencias iniciales. No es aún una aplicación apta para datos personales reales ni para exposición pública. No hay calendario gráfico, disponibilidad individual, edición de fichas, deduplicación, expiración automática de pendientes, portal privado del cliente, archivos, facturación, Resend, roles, MFA, multiempresa ni integración de calendarios. El aviso de privacidad es provisional. La limitación de intentos por IP requiere ajuste para un proxy inverso. Antes de Cloudflare o producción deben validarse HTTPS, cookies seguras, políticas de privacidad, permisos, retención y seguridad. El instalador no habilita HTTPS por sí solo.
+Esta versión piloto es **monodespacho y monousuario administrador**. Se ha elegido PHP sin framework y SQLite para reducir dependencias iniciales. No es aún una aplicación apta para datos personales reales ni para exposición pública. Dispone de calendario gráfico diario, semanal y mensual; no hay disponibilidad individual, edición de fichas, deduplicación, expiración automática de pendientes, portal privado del cliente, archivos, facturación, Resend, roles, MFA, multiempresa ni integración de calendarios. El aviso de privacidad es provisional. La limitación de intentos por IP requiere ajuste para un proxy inverso. Antes de Cloudflare o producción deben validarse HTTPS, cookies seguras, políticas de privacidad, permisos, retención y seguridad. El instalador no habilita HTTPS por sí solo.
 
 La prueba de integración se proporciona para ejecución local; su presencia no acredita que se haya ejecutado. Se recomienda probar en un contenedor dedicado.
 
 ## Próximos hitos
 
-Calendario visual semanal/mensual, horarios y disponibilidad por profesional, edición y búsqueda, permisos, expediente documental, notificaciones Resend y portal privado. Facturación e IGIC sujetos a verificación normativa.
+Horarios y disponibilidad por profesional, edición y búsqueda, permisos, expediente documental, notificaciones Resend y portal privado. Facturación e IGIC sujetos a verificación normativa.
 
 ## Galería de pantallas reales
 
@@ -94,3 +94,11 @@ python3 tests/capture_screens.py
 ```
 
 Cada nueva pantalla o modificación sustancial de la interfaz deberá acompañarse de una captura real actualizada en `docs/capturas/`. No utilizar datos personales reales, credenciales ni montajes gráficos como evidencia de funcionamiento.
+
+### Estética v0.2.0
+
+Diseño propio inspirado en las pantallas públicas de [SuDespacho.net](https://www.sudespacho.net/funcionalidades/agenda): grafito, azul, ámbar, fondos grises, tablas compactas y colores por profesional. No se reutiliza su código ni sus logotipos.
+
+- [Calendario diario](docs/capturas/11-calendario-day.png)
+- [Calendario semanal](docs/capturas/11-calendario-week.png)
+- [Calendario mensual](docs/capturas/11-calendario-month.png)
