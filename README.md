@@ -591,3 +591,11 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - Análisis documental fuera del bloqueo de escritura, revalidando estado, ámbito, sesión y huella cuando procede. Pendiente comprobar las regresiones y medir análisis reales concurrentes.
 - Auditoría visual: se corrige una expectativa incorrecta del menú administrativo en la ayuda pública y se conserva el diagnóstico incremental; pendiente una ejecución completa.
 - No se ha validado una instalación de producción, un túnel real ni la emisión fiscal.
+
+## Consolidación de pruebas RC1
+
+- [Estabilidad durante 60,91 s](https://github.com/atreyu1968/Despacho360/actions/runs/47709912968): seis sesiones, 576 operaciones, cero errores; integridad verificada. No representa funcionamiento de jornada completa.
+- [Auditoría visual](https://github.com/atreyu1968/Despacho360/actions/runs/47709912925): 205 comprobaciones de página/resolución sin desbordamientos del documento. Capturas publicadas en la galería.
+- [Validación oficial XSD de entrada y respuestas](https://github.com/atreyu1968/Despacho360/actions/runs/47710346592): lote sintético y cuatro escenarios de respuesta validados; casos inválidos rechazados. Corrección del espacio de nombres de registro duplicado. Sin remitir datos ni utilizar certificados.
+- [Informe visual](docs/auditoria-visual-rc1.md) · [Informe de estabilidad](docs/auditoria-estabilidad-rc1.md) · [Laboratorio de transporte](docs/verifactu-transporte-pruebas.md).
+- Pendiente repetir la suite general con la corrección SOAP, completar rectificaciones/subsanaciones y pruebas autorizadas de integración, revisar seguridad de forma independiente y actualizar el paquete. El piloto no emite facturas fiscales.
