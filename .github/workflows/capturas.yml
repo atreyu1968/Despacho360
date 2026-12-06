@@ -47,12 +47,21 @@ jobs:
           /usr/bin/python3 tests/xlsx_test.py
       - name: Capturar pantallas reales
         run: python tests/capture_screens.py
+      - name: Conservar diagnóstico visual si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: despacho360-diagnostico-visual
+          path: responsive-results.json
+          if-no-files-found: ignore
       - name: Validar enlaces documentales
         run: python tests/docs_links.py
       - uses: actions/upload-artifact@v4
         with:
           name: despacho360-capturas
-          path: docs/capturas/*.png
+          path: |
+            docs/capturas/*.png
+            responsive-results.json
       - name: Incorporar capturas al repositorio
         if: github.ref == 'refs/heads/main'
         run: |
