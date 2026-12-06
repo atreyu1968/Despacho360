@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix="despacho360-access-") as data:
             for i,br in enumerate(staff,1):
                 assert "Área de trabajo individual" in post(br,"team","team_login",email=f"staff{i}@example.invalid",password=password)
             # All restricted download routes must deny every non-administrative role.
-            private=["download&version=1","portal-upload-download&id=1","finance-print&id=1","finance-pdf&id=1","case-pdf&id=1","contract-pdf&id=1","payment-pdf&id=1","margin-pdf","export-csv&kind=clients","export-xlsx&kind=clients","vf-demo-pdf","vf-test-xml","vf-fixture-xml","vf-queue-xml&id=1"]
+            private=["download&version=1","portal-upload-download&id=1","finance-print&id=1","finance-pdf&id=1","case-pdf&id=1","contract-pdf&id=1","payment-pdf&id=1","margin-pdf","export-csv&kind=clients","export-xlsx&kind=clients","vf-demo-pdf","vf-correction-xml&scenario=difference","vf-test-xml","vf-fixture-xml","vf-queue-xml&id=1"]
             checks=0
             for br in [anon,a,b,*staff]:
                 for route in private:
@@ -123,6 +123,9 @@ with tempfile.TemporaryDirectory(prefix="despacho360-access-") as data:
             assert request(staff[2],"lookup&kind=cases")[0]==403
             assert request(admin,"download&version=1",b"ignored=1")[0]==405
             assert request(a,"portal-download&version=1",b"ignored=1")[0]==405
+            assert request(admin,"vf-correction-xml&scenario=difference")[0]==200
+            assert request(admin,"vf-correction-xml&scenario=invalid")[0]==400
+            assert request(admin,"vf-correction-xml&scenario=difference",b"ignored=1")[0]==405
             # Explicitly verify denied operations did not alter objects.
             with sqlite3.connect(dbpath) as db:
                 assert db.execute("SELECT count(*) FROM appointments WHERE status='Confirmada'").fetchone()[0]==2
