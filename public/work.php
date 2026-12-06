@@ -73,7 +73,7 @@ function document_action(string $action):never{
    $client=(int)$r['client_id'];$file=work_upload();$version=(int)q('SELECT max(version) FROM document_versions WHERE document_id=?',[$doc])->fetchColumn()+1;
   }elseif($action==='request_add'){
    $client=ident('client_id');$case=work_optional_case();work_client_case($client,$case);
-   q('INSERT INTO document_requests(client_id,case_id,title,due) VALUES(?,?,?,?)',[$client,$case,req('title'),work_due(false)]);
+   q('INSERT INTO document_requests(client_id,case_id,title,due) VALUES(?,?,?,?)',[$client,$case,req('title'),work_due(false)]);mail_document((int)$db->lastInsertId());
    audit($action,'clients',$client);
   }elseif($action==='request_status'){
    $client=ident('client_id');work_client_case($client,null);
