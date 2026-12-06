@@ -1,4 +1,4 @@
-# Despacho360 · v0.3.0 piloto
+# Despacho360 · v0.4.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -111,3 +111,18 @@ Cada profesional comienza con un horario de lunes a viernes de 09:00 a 17:00. El
 - [Horas libres en el portal](docs/capturas/13-horas-libres.png)
 
 Las capturas se publican tras una ejecución correcta de las pruebas. Pendiente: reprogramación directa, servicios específicos por profesional, festivos automáticos y avisos de Resend.
+
+## CRM v0.4.0
+
+Directorio con búsqueda y paginación, ficha individual con datos identificativos y fiscales editables (IGIC, IVA u otro), validación básica de duplicados por NIF, contactos editables, historial de citas y expedientes, y registro manual de comunicaciones. Desde la ficha se puede iniciar una cita o expediente con el cliente preseleccionado. Los datos se conservan al actualizar.
+
+### Capturas del CRM
+
+- [Resumen](docs/capturas/14-crm-summary.png)
+- [Datos y fiscalidad](docs/capturas/14-crm-data.png)
+- [Contactos](docs/capturas/14-crm-contacts.png)
+- [Citas](docs/capturas/14-crm-appointments.png)
+- [Expedientes](docs/capturas/14-crm-cases.png)
+- [Comunicaciones](docs/capturas/14-crm-interactions.png)
+
+Las capturas se generan cuando pasan las pruebas. Pendientes: fotografía o logotipo real, archivo documental, correo automático, facturación, deduplicación avanzada y permisos multiusuario. Las comunicaciones de esta versión son anotaciones internas, no correos enviados.
