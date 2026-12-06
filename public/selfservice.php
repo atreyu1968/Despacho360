@@ -88,7 +88,7 @@ function render_portal_appointments(int $client):void{
   echo '<article class="record"><strong>'.e($r['starts'].' · '.$r['service']).'</strong><p>'.e($r['staff'].' · '.$r['mode'].' · '.$r['status']).'</p>';
   if(in_array($r['status'],['Pendiente','Confirmada'],true)&&$r['starts']>date('Y-m-d H:i')){
    $hidden='<input type="hidden" name="appointment_id" value="'.e($r['id']).'">';
-   echo '<details><summary>Cancelar o cambiar fecha</summary><p class="muted">El cambio crea una nueva solicitud pendiente de confirmación. Si no hay disponibilidad, se conserva la cita original.</p>'.form('portal_reschedule').$hidden.field('date','Nueva fecha','date').field('time','Nueva hora','time').'<button>Solicitar cambio</button></form>'.form('portal_cancel_appointment').$hidden.'<label class="check"><input type="checkbox" name="confirm" value="yes" required> Confirmo la cancelación de esta cita</label><button>Cancelar cita</button></form></details>';
+   echo '<details><summary>Cancelar o cambiar fecha</summary><p class="muted">Si la nueva franja está libre, se cancela la cita original y se crea una nueva solicitud pendiente de confirmación. Si no hay disponibilidad, se conserva la cita original.</p>'.form('portal_reschedule').$hidden.field('date','Nueva fecha','date').field('time','Nueva hora','time').'<button>Solicitar cambio</button></form>'.form('portal_cancel_appointment').$hidden.'<label class="check"><input type="checkbox" name="confirm" value="yes" required> Confirmo la cancelación de esta cita</label><button>Cancelar cita</button></form></details>';
   }echo '</article>';
  }echo '</section>';
 }
