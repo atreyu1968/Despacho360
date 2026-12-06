@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'public/performance.php'
+      - 'public/lookup.php'
+      - 'public/finance.php'
+      - 'public/work.php'
       - 'public/calendar.php'
       - 'public/recurring.php'
       - 'tests/load_test.py'
