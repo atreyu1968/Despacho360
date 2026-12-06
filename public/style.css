@@ -52,3 +52,78 @@ a{color:var(--accent)}button,.button,.cal-tab.selected{background:var(--accent)}
 
 /* Searchable native select, keeps forms compact on small displays. */
 .lookup{min-width:0}.lookup label{display:block}.lookup-tools:not([hidden]){display:grid;gap:4px;margin:4px 0 8px;padding:8px;background:#f4f6f8;border:1px solid var(--border);border-radius:4px}.lookup-tools[hidden]{display:none}.lookup-tools input{width:100%;min-width:0}.lookup-buttons{display:flex;gap:4px;flex-wrap:wrap}.lookup-buttons button{padding:5px 8px;font-size:12px}.lookup-buttons button:disabled{opacity:.55;cursor:default}.lookup-tools small{font-size:11px;color:#51616d}.lookup select{max-width:100%}
+
+/* RC1 responsive audit: keep the viewport bounded, with scroll only in data regions. */
+[hidden]{display:none!important}
+.skip-link{position:fixed;left:8px;top:-100px;z-index:20;background:#fff;color:#203b55;padding:10px 14px;border:2px solid #2378aa}
+.skip-link:focus{top:8px}
+:focus-visible{outline:2px solid #2378aa;outline-offset:3px}
+.nav-sidebar :focus-visible{outline-color:#e5ad39}
+main:focus{outline:none}
+main,section,article,.metrics>*,.dashboard-columns>*,.crm-hero>*,form>*,label{min-width:0}
+main,section,.record,header,footer{overflow-wrap:anywhere}
+h1,h2,h3,summary,.dashboard-item strong,.metric-link strong{overflow-wrap:anywhere}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashboard-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics article strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.table,.calendar-scroll{max-width:100%;min-width:0;overscroll-behavior-x:contain}
+.table table{min-width:100%}
+.scrollable-region{outline-offset:2px}
+.scrollable-region:focus-visible{outline:2px solid var(--accent)}
+pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{max-width:100%;resize:vertical}
+img{max-width:100%}
+form label,form .lookup{min-width:0}
+form .lookup{flex:1 1 190px}
+.lookup-tools label{flex:auto}
+.lookup-tools button{min-height:32px}
+button,.button,.cal-tab{white-space:normal;overflow-wrap:anywhere}
+.crm-hero .button{white-space:normal}
+.crm-details{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.dashboard-item>*,.section-head>*{min-width:0}
+.header-brand strong{max-width:100%}
+header>span{min-width:0;text-align:right}
+.mobile-menu-toggle{display:none}
+@media(max-width:950px){
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .calendar-toolbar form{flex:1 1 100%;margin-left:0}
+}
+@media(max-width:640px){
+ aside.nav-sidebar{padding:8px 12px}
+ aside .corporate-brand{padding:4px 0 7px;margin:0 0 6px}
+ .mobile-menu-toggle:not([hidden]){display:block;width:100%;min-height:40px;background:var(--nav-active,#3e4b59);border:1px solid #ffffff50;text-align:left}
+ #sidebar-content{margin-top:7px}
+ .nav-sidebar nav{display:grid;grid-template-columns:1fr 1fr}
+ .nav-group summary{min-height:38px;display:list-item;padding:9px 5px}
+ .nav-group a{min-height:38px;padding:8px 5px 8px 10px}
+ .nav-group a.active,.nav-group a:hover{padding-left:7px}
+ .nav-external a{min-height:36px}
+ main{padding:10px}
+ section,.metrics article{padding:12px}
+ .dashboard-metrics article{padding:0}
+ .metrics article strong{font-size:clamp(20px,6vw,27px)}
+ header{gap:10px;padding:8px 10px}
+ header>span{max-width:50%;font-size:10px}
+ form{gap:9px}
+ form .lookup{flex:1 1 100%}
+ input,select,textarea{font-size:16px;min-height:44px}
+ input[type=checkbox],input[type=radio]{min-height:0;min-width:18px;width:18px}
+ button,.button,.cal-tab{min-height:42px}
+ .lookup-buttons button{min-height:40px}
+ .auth{padding:14px}
+ .calendar-toolbar form{width:100%;flex-wrap:wrap}
+ .calendar-toolbar label{flex:1 1 100%;width:100%}
+ .calendar-grid.week{min-width:875px}
+ .calendar-grid.month{min-width:875px}
+ .calendar-scroll.scrollable-region::before{content:"Deslice para consultar todos los días";display:block;position:sticky;left:0;padding:5px 0;color:#51616d;font-size:12px}
+ .table.scrollable-region{border-bottom:2px solid #d7dde2}
+ .crm-hero{gap:8px}
+ .public .crm-hero form{margin-left:0}
+ .dashboard-item,.section-head{flex-wrap:wrap}
+ .record form{max-width:100%}
+ .brand-preview{max-width:100%}
+ footer{padding:12px}
+}
+@media(max-width:360px){.metrics article strong{font-size:19px}.metric-link{padding:9px}.nav-sidebar nav{grid-template-columns:1fr}}
+@media print{.skip-link,.mobile-menu-toggle{display:none!important}}
