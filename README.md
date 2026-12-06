@@ -75,7 +75,7 @@ Los apartados siguientes son notas históricas por versión. Sus limitaciones y 
 
 ## Galería de pantallas reales
 
-Las capturas de esta galería se generan automáticamente con Chromium y Playwright, utilizando exclusivamente datos ficticios y una base de datos temporal. Se actualizan al modificar la interfaz y también se pueden regenerar desde [GitHub Actions](../../actions/workflows/capturas.yml).
+Las capturas de esta galería se generan automáticamente con Chromium y Playwright, utilizando exclusivamente datos ficticios y una base de datos temporal. Se actualizan al modificar la interfaz y también se pueden regenerar desde [GitHub Actions](https://github.com/atreyu1968/Despacho360/actions/workflows/capturas.yml).
 
 | Pantalla | Captura |
 | --- | --- |
@@ -545,3 +545,13 @@ La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 qu
 - Pruebas generales del candidato y generación del paquete: consultar GitHub Actions. No se publica como 1.0 estable de producción. Mantener el entorno privado y usar exclusivamente datos ficticios.
 - Resend/OpenAI requieren pruebas externas autorizadas. Cloudflare requiere comprobación en Proxmox; la prueba automatizada de cabeceras no se incorporó. Facturación real y remisión AEAT bloqueadas; no se ha emitido declaración responsable. La revisión de seguridad independiente sigue pendiente.
 
+
+### Cierre de la documentación RC1
+
+- Pruebas generales RC1: [ejecución 47706645698](https://github.com/atreyu1968/Despacho360/actions/runs/47706645698), satisfactoria.
+- [Paquete RC1](https://github.com/atreyu1968/Despacho360/actions/runs/47706678085/artifacts/16011685639), generado antes de esta revisión documental; caduca el 05/01/2027.
+- Manuales alineados con RC1, captura adicional del perfil Dirección y pruebas de acceso e integridad en el portal.
+- Se añade comprobación automática de enlaces locales después de generar las capturas. Consultar el resultado de la nueva ejecución; no se presume superada.
+- [Diagnóstico de instalación](docs/capturas/71-diagnostico-instalacion.png), [ayuda integrada](docs/capturas/72-ayuda-integrada.png) y [perfil Dirección](docs/capturas/73-personal-direccion.png), generados por CI.
+
+La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: instalación concreta en Proxmox, pruebas externas autorizadas, revisión independiente y finalización fiscal.
