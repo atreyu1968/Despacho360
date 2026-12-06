@@ -1,4 +1,4 @@
-# Despacho360 · v0.11.0 piloto
+# Despacho360 · v0.12.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -277,3 +277,20 @@ Las nuevas capturas y pruebas requieren ejecución satisfactoria de CI.
 - [Rentabilidad por expediente](docs/capturas/39-rentabilidad-expedientes.png)
 
 Pruebas y publicación de capturas pendientes de CI.
+
+## Identidad corporativa y navegación v0.12.0
+
+- Configuración administrativa de nombre comercial, lema y cuatro paletas predefinidas. La paleta original grafito, azul y ámbar sigue siendo la predeterminada.
+- Logotipo PNG/JPEG público de hasta 1 MB y 2000 píxeles por lado, almacenado en SQLite, con retirada desde administración. No subir fotografías personales o documentos privados como logotipo.
+- Cabecera corporativa en los portales, menú lateral desplegable agrupado y panel principal compacto con accesos rápidos, citas, tareas vencidas, documentación por revisar y resumen económico interno.
+- El nombre comercial no sustituye los datos fiscales del despacho ni modifica documentos fiscales.
+- Sin CSS arbitrario ni SVG cargado por el usuario. Las operaciones de edición son administrativas.
+
+### Capturas previstas
+- [Panel rediseñado](docs/capturas/40-panel-redisenado.png)
+- [Identidad corporativa](docs/capturas/41-identidad-corporativa.png)
+- [Panel personalizado](docs/capturas/42-panel-personalizado.png)
+- [Reservas corporativas](docs/capturas/43-reservas-corporativas.png)
+- [Panel compacto 1280 × 720](docs/capturas/44-panel-1280x720.png)
+
+La publicación de estas capturas requiere una ejecución satisfactoria de CI. La aplicación continúa siendo un piloto para datos ficticios, sin facturación fiscal ni auditoría integral de seguridad.
