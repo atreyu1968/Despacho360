@@ -108,7 +108,7 @@ function render_portal_requests(int $client):void{
  }echo '</section>';
 }
 function render_portal_review(int $client):void{
- echo '<section><h2>Documentos recibidos del cliente</h2><p class="muted">Archivos en cuarentena lógica. No existe análisis antivirus integrado: revise en un entorno seguro antes de aceptar. No se previsualizan.</p>';
+ echo '<section><h2>Documentos recibidos del cliente</h2><p class="muted">Archivos en cuarentena lógica. '.(scanner_required()?'Análisis antivirus obligatorio activado; no garantiza ausencia de malware.':'Análisis antivirus obligatorio desactivado.').' Revise en un entorno seguro antes de aceptar. No se previsualizan.</p>';
  foreach(rows('SELECT u.id,u.filename,u.bytes,u.created,u.status,u.review_note,d.title FROM portal_uploads u JOIN document_requests d ON d.id=u.request_id WHERE u.client_id=? ORDER BY u.id DESC',[$client]) as $u){
   echo '<article class="record"><strong>'.e($u['title']).'</strong><p>'.e($u['filename'].' · '.$u['status'].' · '.$u['review_note']).'</p>';
   if($u['status']==='Pendiente de revisión'){
