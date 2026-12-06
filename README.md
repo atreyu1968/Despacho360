@@ -1,4 +1,4 @@
-# Despacho360 · v0.10.0 piloto
+# Despacho360 · v0.11.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -261,3 +261,19 @@ Las capturas nuevas quedan condicionadas al resultado de CI. Se utilizan exclusi
 - [Aceptación de presupuesto](docs/capturas/36-portal-aceptacion-presupuesto.png)
 
 Las nuevas capturas y pruebas requieren ejecución satisfactoria de CI.
+
+## Contratos, igualas e informes v0.11.0
+
+- Contratos mensuales vinculados a un cliente y opcionalmente a un expediente, con fecha de vigencia por meses, cuota base, impuesto y retención manuales.
+- Estados activo, suspendido y finalizado. Los términos económicos se conservan; para cambiar condiciones se crea un contrato nuevo, evitando solapamientos de vigencia mediante revisión administrativa.
+- Generación individual o por lote de borradores del mes seleccionado. Un índice único por contrato y periodo y una transacción evitan duplicar cuotas; un periodo ya generado no se vuelve a crear aunque se anule su borrador. Sin prorrateo, cobros automáticos ni temporizador de generación.
+- Informe de margen por expediente: base de documentos internos registrados menos costes laborales estimados según horas registradas y tarifas actuales y otros costes directos. Si faltan tarifas no se calcula el margen. No es contabilidad oficial, beneficio neto ni tesorería.
+- Tarifas internas configurables y registro de costes directos.
+- Los borradores siguen sin validez fiscal; pendiente facturación normativa y VERI*FACTU.
+
+### Capturas
+- [Contratos e igualas](docs/capturas/37-contratos-igualas.png)
+- [Cuota mensual](docs/capturas/38-cuota-mensual.png)
+- [Rentabilidad por expediente](docs/capturas/39-rentabilidad-expedientes.png)
+
+Pruebas y publicación de capturas pendientes de CI.
