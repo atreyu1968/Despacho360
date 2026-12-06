@@ -31,3 +31,7 @@ function access_read_method(string $page):void{
   http_response_code(405);header('Allow: GET');exit('Método no permitido.');
  }
 }
+
+function access_assert_admin_current():void{
+ if(($_SESSION['admin']??false)!==true||!hash_equals(session_epoch(),(string)($_SESSION['epoch']??''))||(int)mfa_info()['revision']!==(int)($_SESSION['mfa_revision']??1)||access_expired((int)($_SESSION['admin_since']??0),(int)($_SESSION['admin_last']??0)))throw new RuntimeException('Sesión revocada.');
+}
