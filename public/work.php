@@ -89,11 +89,19 @@ function document_action(string $action):never{
  }catch(Throwable $ex){$db->exec('ROLLBACK');throw $ex;}
  $_SESSION['notice']='Archivo documental actualizado.';header('Location: ?p=documents&client='.$client,true,303);exit;
 }
+// Validate stored bytes before exposing them or promoting an upload.
+function document_verify(array $r):void{
+ if(!is_string($r['content']??null)||strlen($r['content'])!==(int)$r['bytes']||!hash_equals((string)$r['sha256'],hash('sha256',$r['content'])))throw new RuntimeException('No coincide la integridad del archivo almacenado.');
+}
+function document_verify_download(array $r):void{
+ try{document_verify($r);}catch(RuntimeException $ex){error_log('Despacho360: fallo de integridad de archivo');http_response_code(409);exit('Archivo no disponible: fallo de integridad. Contacte con administración.');}
+}
 function document_download(bool $admin):never{
  if(!$admin){http_response_code(403);exit('Acceso restringido.');}
  $id=filter_var($_GET['version']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
  $r=$id?q('SELECT * FROM document_versions WHERE id=?',[$id])->fetch():false;
  if(!$r){http_response_code(404);exit('Documento inexistente.');}
+ document_verify_download($r);
  audit('download','documents',(int)$r['document_id']);
  $preview=($_GET['preview']??'')==='1'&&in_array($r['mime'],['image/png','image/jpeg'],true);
  header('Content-Type: '.$r['mime']);header('Content-Length: '.$r['bytes']);
