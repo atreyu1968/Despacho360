@@ -31,3 +31,7 @@ tests/vf_corrections_xml_test.py comprueba los cuatro casos, la identidad y refe
 - AEAT, [descripción de servicios web v1.0.3, 28/07/2025](https://sede.agenciatributaria.gob.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/Veri-Factu_Descripcion_SWeb.pdf), apartados 9.1.2 y 9.1.3.
 
 Quedan fuera de esta revisión la selección jurídica automática del motivo R1–R5, el cálculo de supuestos tributarios complejos, la corrección de anulaciones, la asociación con respuestas reales, la emisión de facturas, la remisión y la conformidad legal. El XSD no valida por sí solo todos los requisitos materiales ni las reglas de negocio.
+
+## Resultado verificado
+
+La [ejecución 47710800477](https://github.com/atreyu1968/Despacho360/actions/runs/47710800477) superó la validación de los cuatro casos, incluyendo la comprobación independiente de huellas, referencias, IGIC y banderas; el XSD rechazó el tipo de rectificativa Z. La [auditoría de accesos 47710806617](https://github.com/atreyu1968/Despacho360/actions/runs/47710806617) también terminó correctamente. No se realizó ninguna remisión.
