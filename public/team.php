@@ -14,10 +14,10 @@ function team_identity():?array{
  $id=(int)($_SESSION['team_staff']??0);
  if(!$id)return null;
  $r=q('SELECT a.staff_id,a.role,a.enabled,a.revision,s.name FROM team_accounts a JOIN staff s ON s.id=a.staff_id WHERE a.staff_id=?',[$id])->fetch();
- if(!$r||!(int)$r['enabled']||(int)$r['revision']!==(int)($_SESSION['team_revision']??0)||time()-(int)($_SESSION['team_since']??0)>28800){
-  unset($_SESSION['team_staff'],$_SESSION['team_revision'],$_SESSION['team_since']);return null;
+ if(!$r||!(int)$r['enabled']||(int)$r['revision']!==(int)($_SESSION['team_revision']??0)||access_expired((int)($_SESSION['team_since']??0),(int)($_SESSION['team_last']??0))){
+  unset($_SESSION['team_staff'],$_SESSION['team_revision'],$_SESSION['team_since'],$_SESSION['team_last']);return null;
  }
- return $r;
+ $_SESSION['team_last']=time();return $r;
 }
 function team_event(int $id,string $action,?int $entity=null):void{
  q('INSERT INTO team_events(staff_id,at,action,entity_id) VALUES(?,?,?,?)',[$id,date('c'),$action,$entity]);
@@ -26,10 +26,10 @@ function team_login():never{
  throttle('team-login',10,900);$login=email();$password=req('password',72);
  $r=q('SELECT * FROM team_accounts WHERE login=?',[$login])->fetch();
  if(!$r||!(int)$r['enabled']||!password_verify($password,$r['password_hash']))throw new RuntimeException('Credenciales incorrectas.');
- session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['team_staff']=(int)$r['staff_id'];$_SESSION['team_revision']=(int)$r['revision'];$_SESSION['team_since']=time();
- team_event((int)$r['staff_id'],'login');redirect('team');
+ session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['team_staff']=(int)$r['staff_id'];$_SESSION['team_revision']=(int)$r['revision'];$_SESSION['team_since']=$_SESSION['team_last']=time();
+ team_event((int)$r['staff_id'],'login');audit('team_login','staff',(int)$r['staff_id']);redirect('team');
 }
-function team_logout():never{$_SESSION=[];session_destroy();redirect('team');}
+function team_logout():never{audit('team_logout','staff',(int)$_SESSION['team_staff']);$_SESSION=[];session_destroy();redirect('team');}
 function team_roles():array{return ['Profesional','Recepción','Dirección'];}
 function team_admin_action(string $action):never{
  global $db;$id=null;$target='staff';
@@ -78,7 +78,7 @@ function team_photo_download(bool $admin,?array $actor):never{
 }
 function team_self_action(string $action,?array $actor):never{
  if(!$actor)throw new RuntimeException('Acceso restringido.');
- $id=(int)$actor['staff_id'];global $db;$db->exec('BEGIN IMMEDIATE');
+ $id=(int)$actor['staff_id'];if($action==='team_password')throttle('team-password-'.$id,10,900);global $db;$db->exec('BEGIN IMMEDIATE');
  try{
   $a=q('SELECT * FROM team_accounts WHERE staff_id=?',[$id])->fetch();
   if(!$a||!(int)$a['enabled']||(int)$a['revision']!==(int)($_SESSION['team_revision']??0))throw new RuntimeException('Sesión revocada.');
@@ -93,7 +93,7 @@ function team_self_action(string $action,?array $actor):never{
    if(!$r||$r['status']==='Cerrado')throw new RuntimeException('Tarea no disponible.');
    q('UPDATE case_tasks SET done=? WHERE id=? AND staff_id=?',[(int)$done,$entity,$id]);
   }else throw new RuntimeException('Operación no disponible.');
-  team_event($id,$action,$entity);$db->exec('COMMIT');
+  team_event($id,$action,$entity);audit($action,$action==='team_task'?'case_tasks':'staff',$entity??$id);$db->exec('COMMIT');
  }catch(Throwable $ex){$db->exec('ROLLBACK');throw $ex;}
  if($action==='team_password'){session_regenerate_id(true);$_SESSION['team_revision']=(int)$a['revision']+1;$_SESSION['csrf']=bin2hex(random_bytes(32));}
  $_SESSION['notice']='Operación guardada.';redirect('team');
