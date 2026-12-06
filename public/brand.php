@@ -39,13 +39,13 @@ function render_navigation(array $nav,string $page,array $b):void{
  echo '<aside class="nav-sidebar"><a class="brand corporate-brand" href="?p=home">';
  if($b['has_logo'])echo '<img src="?p=brand-logo" alt="">';else echo '<span class="brand-mark">D360</span>';
  echo '<span class="brand-name">'.e($b['commercial_name']).'<small>ESPACIO PROFESIONAL</small></span></a><nav aria-label="Menú principal">';
- $groups=['Inicio'=>['home'],'Atención al cliente'=>['agenda','availability','clients','portal-admin'],'Trabajo profesional'=>['cases','tasks','procedures','documents','services','assistant'],'Economía'=>['finance','fiscal','fiscal-adjust','vf-technical','vf-queue','contracts','reports'],'Administración'=>['staff','organization','branding','mail','security','audit']];
+ $groups=['Inicio'=>['home'],'Atención al cliente'=>['agenda','availability','clients','portal-admin'],'Trabajo profesional'=>['cases','tasks','procedures','documents','services','assistant'],'Economía'=>['finance','fiscal','fiscal-adjust','vf-technical','vf-queue','contracts','reports'],'Administración'=>['staff','organization','branding','mail','security','readiness','audit']];
  foreach($groups as $title=>$keys){
   echo '<details class="nav-group" '.(in_array($page,$keys,true)?'open':'').'><summary>'.e($title).'</summary>';
   foreach($keys as $k)if(isset($nav[$k]))echo '<a '.($page===$k?'class="active" aria-current="page"':'').' href="?p='.e($k).'">'.e($nav[$k]).'</a>';
   echo '</details>';
  }
- echo '</nav><div class="nav-external"><a href="?p=booking">Reservas públicas ↗</a><a href="?p=portal">Portal del cliente ↗</a>'.form('logout').'<button class="logout">Cerrar sesión</button></form></div></aside>';
+ echo '</nav><div class="nav-external"><a href="?p=booking">Reservas públicas ↗</a><a href="?p=portal">Portal del cliente ↗</a><a href="?p=help">Ayuda ↗</a>'.form('logout').'<button class="logout">Cerrar sesión</button></form></div></aside>';
 }
 function dashboard_metric(string $label,string $sql,array $args,string $link):void{
  echo '<article><a class="metric-link" href="?p='.e($link).'"><small>'.e($label).'</small><strong>'.e(q($sql,$args)->fetchColumn()).'</strong><span>Consultar →</span></a></article>';
