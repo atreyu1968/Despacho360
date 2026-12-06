@@ -303,9 +303,12 @@ with tempfile.TemporaryDirectory() as data:
                     assert response.read().startswith(b"%PDF-")
             for kind in ["clients","agenda","tasks","finance","contracts","margin"]:
                 route="export-xlsx&kind="+kind
-                with admin.open(base+"?p="+route,timeout=40) as response:
-                    assert response.headers.get_content_type()=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    assert response.read().startswith(b"PK")
+                try:
+                    with admin.open(base+"?p="+route,timeout=40) as response:
+                        assert response.headers.get_content_type()=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",kind
+                        assert response.read().startswith(b"PK"),kind
+                except urllib.error.HTTPError as error:
+                    raise AssertionError(f"XLSX {kind}: HTTP {error.code} {error.read().decode(errors='replace')}") from error
             for route in ["export-xlsx&kind=clients","contract-pdf&id=1","margin-pdf","payment-pdf&id=1"]:
                 try:
                     get(public,route)
