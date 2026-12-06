@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as data:
             slots=get(public,"booking&staff=1&service=1&date="+str(date))
             assert "Consultar horas disponibles" in slots and ">15:00</a>" in slots and ">14:15</a>" not in slots
             # Private CRM: update details, search, contacts and communications.
-            assert "Ficha de cliente actualizada" in post(admin,"clients&id=1&tab=data","client_edit",client_id="1",name="Cliente fiscal ficticio",kind="Sociedad",tax_id="DEMO-123",tax_regime="IGIC",city="Adeje")
+            assert "Ficha de cliente actualizada" in post(admin,"clients&id=1&tab=data","client_edit",client_id="1",name="Cliente fiscal ficticio",email="cliente@example.invalid",kind="Sociedad",tax_id="DEMO-123",tax_regime="IGIC",city="Adeje")
             assert "Cliente fiscal ficticio" in get(admin,"clients&q=DEMO-123")
             assert "Ya existe un cliente" in post(admin,"clients","client",name="Duplicado",tax_id="DEMO-123")
             assert "Ficha de cliente actualizada" in post(admin,"clients&id=1&tab=contacts","contact_save",client_id="1",name="Contacto ficticio",role="Gerencia",email="contacto@example.invalid")
@@ -89,6 +89,15 @@ with tempfile.TemporaryDirectory() as data:
                 raise AssertionError("Private download accessible")
             except urllib.error.HTTPError as error:
                 assert error.code==403
+            # Configure fake credentials without running the network worker.
+            assert "Configuración de correo actualizada" in post(admin,"mail","mail_config",email="despacho@example.invalid",from_name="Despacho de prueba",reminder_hours="24",api_key="re_fake_test_key",enabled="1")
+            assert "re_fake_test_key" not in get(admin,"mail")
+            assert "Configuración de correo actualizada" in post(admin,"mail","mail_test",email="prueba@example.invalid")
+            assert "prueba@example.invalid" in get(admin,"mail")
+            assert "Cita registrada" in post(admin,"agenda","book",client="1",time="17:00",**common)
+            assert "Confirmación de cita" in get(admin,"mail")
+            assert "Configuración de correo actualizada" in post(admin,"mail","mail_config",email="despacho@example.invalid",from_name="Despacho de prueba",reminder_hours="24")
+            assert "Bienvenido" in get(public,"mail")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
