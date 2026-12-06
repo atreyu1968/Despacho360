@@ -1,4 +1,4 @@
-# Despacho360 · v0.18.0 piloto
+# Despacho360 · v0.19.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -398,3 +398,29 @@ La aplicación sigue siendo un piloto para datos ficticios. Falta validar la ins
   - [Expediente PDF](docs/capturas/55-expediente-pdf.png)
 
 El desarrollo mantiene perfiles fijos de un único despacho. No habilita documentos privados ni administración general al personal. La suite y capturas nuevas quedan pendientes de CI. Las pruebas v0.17.0 de procedimientos y PDF pasaron.
+
+## Exportaciones Excel y documentación adicional v0.19.0
+
+- Los seis informes existentes se descargan en CSV o Excel nativo (.xlsx): clientes, agenda, tareas, documentos económicos internos, contratos y margen estimado.
+- El libro Excel incluye cabecera, filtros, fila inmovilizada, formatos monetarios, una hoja informativa y texto literal para identificadores, NIF, teléfonos y referencias. Los importes se exportan como números y no como textos con símbolos de moneda. Los valores de texto no se interpretan como fórmulas.
+- Límite XLSX: 10.000 registros y 8 MiB de datos de entrada. En informes mayores use CSV.
+- Nuevos PDF locales: ficha de contrato con vigencia y cuota, informe de margen estimado y constancia interna de cada cobro registrado. La ficha de contrato no es un contrato firmado y la constancia de cobro no acredita una operación bancaria. Los informes económicos no sustituyen libros contables ni facturas fiscales.
+- Para habilitar las exportaciones Excel en Ubuntu:
+```bash
+sudo bash /opt/despacho360/enable-xlsx.sh
+```
+- Para los PDF:
+```bash
+sudo bash /opt/despacho360/enable-pdf.sh
+```
+- Las descargas están restringidas al administrador y se registran en auditoría.
+- Las pruebas comprueban apertura de XLSX, tipos numéricos, texto literal, permisos y generación de PDF.
+
+### Capturas previstas
+
+- [Informes Excel](docs/capturas/56-informes-excel.png)
+- [Ficha de contrato PDF](docs/capturas/57-contrato-pdf.png)
+- [Rentabilidad PDF](docs/capturas/58-rentabilidad-pdf.png)
+- [Constancia de cobro PDF](docs/capturas/59-cobro-pdf.png)
+
+La ejecución anterior de v0.18.0 fue cancelada por la concurrencia de nuevos commits. La suite acumulada de v0.19.0 vuelve a comprobar sus operaciones y capturas. No dar por validadas las nuevas funciones hasta obtener un resultado satisfactorio. Sigue siendo un piloto para datos ficticios: facturación fiscal, revisión independiente y pruebas reales de instalación pendientes.
