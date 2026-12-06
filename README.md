@@ -1,4 +1,4 @@
-# Despacho360 · v0.22.0 piloto
+# Despacho360 · v0.23.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -465,3 +465,14 @@ La ejecución 47702245557 de la v0.20.0 concluyó satisfactoriamente, incluida l
 - [Laboratorio técnico](docs/capturas/63-verifactu-laboratorio.png) y [detalle de huella](docs/capturas/64-verifactu-huella.png), pendientes de CI.
 
 La ejecución 47702780269 de v0.21.0 concluyó satisfactoriamente. La v0.22.0 sigue pendiente de confirmación de CI. No se emiten facturas fiscales, no se genera XML oficial completo ni se transmiten datos. No hay certificación de cumplimiento.
+
+## Registros XML de prueba v0.23.0
+
+- Lote fijo de dos altas F1 y una anulación, con referencias SIM-XML, IGIC y huellas encadenadas, construido con los espacios de nombres y el orden de elementos consultados en los XSD oficiales.
+- Datos sintéticos fijos, sin acceso a fichas reales, sin certificado ni conexión SOAP. Descarga exclusiva del administrador con advertencia NO REMITIR.
+- Verificación independiente de contenido y huellas en la suite local. Validación XSD separada en GitHub Actions (verifactu-xsd.yml), con obtención HTTPS de esquemas públicos, conservación de originales y SHA-256, copia local de dependencias y rechazo de un caso inválido.
+- Fuentes: [esquemas AEAT](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica/esquemas.html), [SuministroLR.xsd](https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/SuministroLR.xsd) y [SuministroInformacion.xsd](https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/SuministroInformacion.xsd).
+- La descarga de esquemas no transmite facturas. Puede fallar por disponibilidad de las fuentes externas; revisar los registros de CI. No se afirma conformidad XSD hasta superar esa prueba.
+- [Captura del lote XML](docs/capturas/65-verifactu-lote-xml.png), pendiente de CI.
+
+El resultado de v0.22.0 (47703232660) fue satisfactorio. La v0.23.0 sigue siendo un laboratorio: no genera registros a partir de facturas reales, no implementa XML de rectificación, no tiene conector SOAP, no genera QR fiscal y no habilita emisión fiscal. La conformidad XSD, incluso si se obtiene, no acredita las reglas tributarias ni el cumplimiento integral.
