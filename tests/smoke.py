@@ -185,6 +185,16 @@ with tempfile.TemporaryDirectory() as data:
             assert "Gestión recurrente actualizada" in post(admin,"reports","case_expense",case_id="1",incurred_on=str(datetime.datetime.now(ZoneInfo("Atlantic/Canary")).date()),description="Gasto de prueba",amount="10")
             assert "160,00" in get(admin,"reports")
             assert "Bienvenido" in get(customer,"reports")
+            # Branding is public, changes are administrator-only.
+            assert "Identidad corporativa actualizada" in post(admin,"branding","brand_save",commercial_name="Despacho Atlántico Demo",tagline="Asesoramiento profesional",palette="atlantic")
+            assert "Despacho Atlántico Demo" in get(public,"booking")
+            assert "palette-atlantic" in get(customer,"portal")
+            assert "Acceso restringido" in post(customer,"portal","brand_save",commercial_name="No autorizado",palette="classic")
+            assert "Despacho Atlántico Demo" in get(admin,"home")
+            assert "Tareas vencidas" in get(admin,"home")
+            assert "Documentos por revisar" in get(admin,"home")
+            assert "no autorizado" not in get(public,"booking").lower()
+            assert "Identidad corporativa actualizada" in post(admin,"branding","brand_save",commercial_name="Despacho360",tagline="Gestión profesional",palette="classic")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
