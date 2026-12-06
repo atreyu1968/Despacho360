@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Capture actual application screens against a disposable SQLite database."""
+import datetime, os, re, socket, subprocess, tempfile, time
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+output = root / "docs" / "capturas"
+output.mkdir(parents=True, exist_ok=True)
+password = "Demo-local-2026!"
+with tempfile.TemporaryDirectory() as data:
+    env = dict(os.environ, DESPACHO_DATA_DIR=data,
+               DESPACHO_ADMIN_HASH=subprocess.check_output(
+                   ["php", "-r", "echo password_hash('Demo-local-2026!', PASSWORD_DEFAULT);"], text=True))
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    url = f"http://127.0.0.1:{port}/"
+    server = subprocess.Popen(["php", "-S", f"127.0.0.1:{port}", "-t", str(root / "public")], env=env)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            ctx = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=1, locale="es-ES")
+            page = ctx.new_page()
+            for _ in range(50):
+                try:
+                    page.goto(url, timeout=1000)
+                    break
+                except Exception:
+                    time.sleep(.1)
+            def capture(name, pg=page):
+                pg.screenshot(path=str(output / (name + ".png")), full_page=True, animations="disabled")
+            def submit(section, action, fields):
+                page.goto(url+"?p="+section)
+                form = page.locator("form").filter(has=page.locator('input[name="action"][value="'+action+'"]')).first
+                for name, value in fields.items():
+                    el = form.locator('[name="'+name+'"]')
+                    if el.evaluate("(el) => el.tagName") == "SELECT":
+                        el.select_option(value=str(value))
+                    else:
+                        el.fill(str(value))
+                form.locator("button").click()
+                page.wait_for_load_state("networkidle")
+                assert not page.locator(".message.error").count(), page.locator("body").inner_text()
+            capture("01-acceso")
+            submit("home", "login", {"password":password})
+            for name, email, phone, tax in [
+                ("Comercial Atlántico, S. L.", "atlantico@example.invalid", "000000001", "FICTICIO-01"),
+                ("María Cliente Demo", "maria@example.invalid", "000000002", "FICTICIO-02"),
+                ("Talleres Horizonte, S. L.", "horizonte@example.invalid", "000000003", "FICTICIO-03")]:
+                submit("clients","client",dict(name=name,email=email,phone=phone,tax_id=tax))
+            for name, department in [("Profesional Demo Fiscal","Fiscal"),("Profesional Demo Laboral","Laboral")]:
+                submit("staff","staff",dict(name=name,department=department))
+            for name, duration, price in [("Consulta fiscal",45,"60"),("Consulta laboral",30,"45"),("Revisión documental",30,"30")]:
+                submit("services","service",dict(name=name,duration=duration,price=price))
+            day = datetime.datetime.now(ZoneInfo("Atlantic/Canary")).date()+datetime.timedelta(days=1)
+            while day.weekday()>4:
+                day+=datetime.timedelta(days=1)
+            for i, hour in enumerate(["09:00","10:30","12:00"]):
+                submit("agenda","book",dict(client=i+1,staff=1,service=i+1,date=day,time=hour,mode="Presencial"))
+            submit("cases","case",dict(client=1,staff=1,title="Constitución de sociedad",due=day,notes="Expediente ficticio para demostración."))
+            submit("cases","case",dict(client=2,staff=2,title="Revisión de documentación laboral",due=day))
+            for section, name in [("home","02-panel"),("clients","03-clientes"),("staff","04-profesionales"),
+                                  ("services","05-servicios"),("agenda","06-agenda"),("cases","07-expedientes"),("audit","08-auditoria")]:
+                page.goto(url+"?p="+section)
+                capture(name)
+            public = browser.new_context(viewport={"width":1440,"height":1000},locale="es-ES").new_page()
+            public.goto(url+"?p=booking")
+            capture("09-reserva-publica",public)
+            mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,locale="es-ES").new_page()
+            mobile.goto(url+"?p=booking")
+            capture("10-reserva-movil",mobile)
+            browser.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=5)
+print(f"Capturas guardadas en {output}")
