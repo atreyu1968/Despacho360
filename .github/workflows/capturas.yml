@@ -36,6 +36,7 @@ jobs:
           find public -name '*.php' -print0 | xargs -0 -n1 php -l
           for script in *.sh ops/*.sh tests/*.sh; do bash -n "$script"; done
           php tests/totp.php
+          php tests/vf_hash.php
           bash tests/backup_test.sh
           python tests/smoke.py
           /usr/bin/python3 tests/pdf_test.py
