@@ -19,7 +19,7 @@ function contract_generate(array $r,string $period):int{
  $customer=q("SELECT c.name,c.tax_id,p.address,p.postal_code,p.city,p.province FROM clients c LEFT JOIN client_profiles p ON p.client_id=c.id WHERE c.id=?",[$r['client_id']])->fetch();
  $due=(new DateTimeImmutable($period.'-01'))->modify('last day of this month')->format('Y-m-d');
  q('INSERT INTO finance_docs(client_id,case_id,kind,status,created,due,customer_name,customer_tax,customer_address) VALUES(?,?,?,?,?,?,?,?,?)',[$r['client_id'],$r['case_id'],'Borrador de factura','Borrador',date('Y-m-d'),$due,$customer['name'],$customer['tax_id'],implode(' ',array_filter([$customer['address'],$customer['postal_code'],$customer['city'],$customer['province']]))]);
- $doc=(int)$db->lastInsertId();$base=(int)$r['amount_cents'];$tax=intdiv($base*(int)$r['tax_bp']+5000,10000);$wh=intdiv($base*(int)$r['withholding_bp']+5000,10000);
+ $doc=(int)$db->lastInsertId();$base=(int)$r['amount_cents'];$a=finance_line_amounts(1,$base,$r['tax_kind'],(int)$r['tax_bp'],(int)$r['withholding_bp']);$tax=$a['tax'];$wh=$a['withholding'];if($base<=0||$base+$tax-$wh<=0)throw new RuntimeException('Revise importe e impuestos del contrato.');
  q('INSERT INTO finance_lines(doc_id,description,quantity,unit_cents,tax_kind,tax_bp,withholding_bp,base_cents,tax_cents,withholding_cents) VALUES(?,?,?,?,?,?,?,?,?,?)',[$doc,$r['title'].' · '.$period,1,$base,$r['tax_kind'],$r['tax_bp'],$r['withholding_bp'],$base,$tax,$wh]);
  q('INSERT INTO contract_periods VALUES(?,?,?,?)',[$r['id'],$period,$doc,date('c')]);audit('contract_generate','finance_docs',$doc);return $doc;
 }
@@ -31,7 +31,8 @@ function recurring_action(string $action):never{
    $first=req('first_month',7);$last=val('last_month',7);
    if(!contract_month($first)||($last!==''&&(!contract_month($last)||$last<$first)))throw new RuntimeException('Revise los meses de vigencia.');
    $amount=finance_decimal(req('amount',20));$taxKind=choice('tax_kind',['IGIC','IVA','Sin impuesto']);$tax=finance_decimal(req('tax',10),10000);$wh=finance_decimal(req('withholding',10),10000);
-   if($amount<=0||($taxKind==='Sin impuesto'&&$tax!==0)||$amount+intdiv($amount*$tax+5000,10000)-intdiv($amount*$wh+5000,10000)<=0)throw new RuntimeException('Revise importe e impuestos.');
+   $a=finance_line_amounts(1,$amount,$taxKind,$tax,$wh);
+   if($amount<=0||$amount+$a['tax']-$a['withholding']<=0)throw new RuntimeException('Revise importe e impuestos.');
    q('INSERT INTO service_contracts(client_id,case_id,title,first_month,last_month,amount_cents,tax_kind,tax_bp,withholding_bp,created) VALUES(?,?,?,?,?,?,?,?,?,?)',[$client,$case,req('title'),$first,$last,$amount,$taxKind,$tax,$wh,date('c')]);$id=(int)$db->lastInsertId();
   }elseif($action==='contract_status'){
    $id=ident('contract_id');$r=contract_get($id);$status=choice('status',['Activo','Suspendido','Finalizado']);
