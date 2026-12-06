@@ -10,7 +10,13 @@ function selfservice_schema():void{
 function selfservice_action(string $action,int $client):never{
  if(!$client)throw new RuntimeException('Acceso restringido.');
  global $db;
- if($action==='portal_upload')throttle('portal-upload-'.$client,10,3600);
+ if($action==='portal_upload'){
+  throttle('portal-upload-'.$client,10,3600);
+  $request=ident('request_id');
+  if(!q("SELECT 1 FROM document_requests WHERE id=? AND client_id=? AND status='Pendiente'",[$request,$client])->fetchColumn())throw new RuntimeException('Solicitud documental no disponible.');
+  if(q("SELECT 1 FROM portal_uploads WHERE request_id=? AND status='Pendiente de revisión'",[$request])->fetchColumn())throw new RuntimeException('Ya existe un archivo pendiente de revisión para esta solicitud.');
+  $file=work_upload();
+ }
  $tab='appointments';$db->exec('BEGIN IMMEDIATE');
  try{
   if(portal_identity()!==$client)throw new RuntimeException('Sesión revocada.');
@@ -46,7 +52,6 @@ function selfservice_action(string $action,int $client):never{
    $r=q("SELECT * FROM document_requests WHERE id=? AND client_id=? AND status='Pendiente'",[$request,$client])->fetch();
    if(!$r)throw new RuntimeException('Solicitud documental no disponible.');
    if(q("SELECT 1 FROM portal_uploads WHERE request_id=? AND status='Pendiente de revisión'",[$request])->fetchColumn())throw new RuntimeException('Ya existe un archivo pendiente de revisión para esta solicitud.');
-   $file=work_upload();
    $s=$db->prepare('INSERT INTO portal_uploads(client_id,request_id,filename,mime,bytes,sha256,content,created) VALUES(?,?,?,?,?,?,?,?)');
    foreach([$client,$request,$file[0],$file[1],$file[2],$file[3],$file[4],date('c')] as $i=>$v)$s->bindValue($i+1,$v,$i===6?PDO::PARAM_LOB:(is_int($v)?PDO::PARAM_INT:PDO::PARAM_STR));
    $s->execute();audit($action,'portal_uploads',(int)$db->lastInsertId());
@@ -56,7 +61,14 @@ function selfservice_action(string $action,int $client):never{
  $_SESSION['notice']='Operación del portal registrada.';header('Location: ?p=portal&tab='.$tab,true,303);exit;
 }
 function portal_upload_admin(string $action):never{
- global $db;$id=ident('upload_id');$db->exec('BEGIN IMMEDIATE');
+ global $db;$id=ident('upload_id');$scannedHash=null;
+ if($action==='portal_upload_accept'){
+  if(val('checked')!=='yes')throw new RuntimeException('Confirme la revisión externa del archivo.');
+  $candidate=q("SELECT u.* FROM portal_uploads u JOIN document_requests d ON d.id=u.request_id AND d.client_id=u.client_id WHERE u.id=? AND u.status='Pendiente de revisión' AND d.status='Pendiente'",[$id])->fetch();
+  if(!$candidate)throw new RuntimeException('Envío no disponible o solicitud documental no pendiente.');
+  document_verify($candidate);scan_content($candidate['content']);$scannedHash=$candidate['sha256'];unset($candidate);
+ }
+ $db->exec('BEGIN IMMEDIATE');
  try{
   $r=q('SELECT u.*,d.title,d.case_id,d.status request_status FROM portal_uploads u JOIN document_requests d ON d.id=u.request_id AND d.client_id=u.client_id WHERE u.id=?',[$id])->fetch();
   if(!$r||$r['status']!=='Pendiente de revisión')throw new RuntimeException('Envío no disponible.');
@@ -64,8 +76,8 @@ function portal_upload_admin(string $action):never{
   if($action==='portal_upload_accept'){
    if($r['request_status']!=='Pendiente')throw new RuntimeException('La solicitud documental ya no está pendiente.');
    if(val('checked')!=='yes')throw new RuntimeException('Confirme la revisión externa del archivo.');
-   document_verify($r);
-   scan_content($r['content']);
+   access_assert_admin_current();document_verify($r);
+   if(!is_string($scannedHash)||!hash_equals($scannedHash,$r['sha256']))throw new RuntimeException('El archivo ha cambiado. Repita la revisión.');
    q('INSERT INTO documents(client_id,case_id,title,category,created) VALUES(?,?,?,?,?)',[$r['client_id'],$r['case_id'],$r['title'],'Otro',date('c')]);
    $doc=(int)$db->lastInsertId();
    q('INSERT INTO document_versions(document_id,version,filename,mime,bytes,sha256,content,created) SELECT ?,1,filename,mime,bytes,sha256,content,? FROM portal_uploads WHERE id=?',[$doc,date('c'),$id]);
