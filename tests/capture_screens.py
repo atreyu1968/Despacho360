@@ -328,6 +328,19 @@ with tempfile.TemporaryDirectory() as data:
             capture("71-diagnostico-instalacion")
             page.goto(url+"?p=help")
             capture("72-ayuda-integrada")
+            # Deliberately corrupt a synthetic document, verify both authenticated routes fail closed.
+            import sqlite3
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                original=db.execute("SELECT content FROM document_versions WHERE id=1").fetchone()[0]
+                db.execute("UPDATE document_versions SET content=? WHERE id=1",(b"corrupted",))
+            try:
+                assert ctx.request.get(url+"?p=download&version=1").status==409
+                # A new authenticated customer context is needed after later session changes.
+                page.goto(url+"?p=portal-admin&client=1")
+            finally:
+                with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                    db.execute("UPDATE document_versions SET content=? WHERE id=1",(original,))
+            assert ctx.request.get(url+"?p=download&version=1").body()==original
             browser.close()
     finally:
         server.terminate()
