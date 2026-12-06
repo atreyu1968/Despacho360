@@ -62,16 +62,19 @@ function work_upload():array{
 }
 function document_action(string $action):never{
  global $db;
+ // Expensive file analysis precedes the write lock; the object is validated again inside it.
+ if($action==='doc_add'){work_client_case(ident('client_id'),work_optional_case());$file=work_upload();}
+ elseif($action==='doc_version'){if(!q('SELECT 1 FROM documents WHERE id=?',[ident('document_id')])->fetchColumn())throw new RuntimeException('Documento inexistente.');$file=work_upload();}
  $db->exec('BEGIN IMMEDIATE');
  try{
+  if(isset($file))access_assert_admin_current();
   if($action==='doc_add'){
    $client=ident('client_id');$case=work_optional_case();work_client_case($client,$case);
-   $file=work_upload();
    q('INSERT INTO documents(client_id,case_id,title,category,created) VALUES(?,?,?,?,?)',[$client,$case,req('title'),choice('category',['Identificación','Fiscal','Laboral','Mercantil','Contable','Correspondencia','Otro']),date('c')]);
    $doc=(int)$db->lastInsertId();$version=1;
   }elseif($action==='doc_version'){
    $doc=ident('document_id');$r=q('SELECT * FROM documents WHERE id=?',[$doc])->fetch();if(!$r)throw new RuntimeException('Documento inexistente.');
-   $client=(int)$r['client_id'];$file=work_upload();$version=(int)q('SELECT max(version) FROM document_versions WHERE document_id=?',[$doc])->fetchColumn()+1;
+   $client=(int)$r['client_id'];$version=(int)q('SELECT max(version) FROM document_versions WHERE document_id=?',[$doc])->fetchColumn()+1;
   }elseif($action==='request_add'){
    $client=ident('client_id');$case=work_optional_case();work_client_case($client,$case);
    q('INSERT INTO document_requests(client_id,case_id,title,due) VALUES(?,?,?,?)',[$client,$case,req('title'),work_due(false)]);mail_document((int)$db->lastInsertId());
