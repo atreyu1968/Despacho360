@@ -252,6 +252,30 @@ with tempfile.TemporaryDirectory() as data:
             except urllib.error.HTTPError as error:
                 assert error.code==403
             assert "Doble factor del administrador" in get(admin,"security")
+            # Reusable procedures: transactional creation, relative dates and duplicate guard.
+            assert "Registro guardado" in post(admin,"cases","case",client="1",staff="1",title="Expediente plantilla de prueba")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                proc_case=db.execute("SELECT id FROM cases WHERE title='Expediente plantilla de prueba'").fetchone()[0]
+            assert "Plantilla de procedimiento actualizada" in post(admin,"procedures","procedure_new",name="Alta de cliente",description="Procedimiento interno ficticio")
+            assert "Plantilla de procedimiento actualizada" in post(admin,"procedures","procedure_item",template_id="1",kind="Tarea",title="Revisión inicial",offset_days="0",priority="Alta")
+            assert "Plantilla de procedimiento actualizada" in post(admin,"procedures","procedure_item",template_id="1",kind="Documento",title="Documentación de prueba",offset_days="7",priority="Normal")
+            assert "Confirme los plazos" in post(admin,"procedures","procedure_apply",template_id="1",case_id=str(proc_case),base_date=str(date))
+            assert "Plantilla de procedimiento actualizada" in post(admin,"procedures","procedure_apply",template_id="1",case_id=str(proc_case),base_date=str(date),confirm="yes")
+            assert "La plantilla ya se aplicó" in post(admin,"procedures","procedure_apply",template_id="1",case_id=str(proc_case),base_date=str(date),confirm="yes")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                assert db.execute("SELECT title,due FROM case_tasks WHERE case_id=?",(proc_case,)).fetchall()==[("Revisión inicial",str(date))]
+                assert db.execute("SELECT title,due FROM document_requests WHERE case_id=?",(proc_case,)).fetchall()==[("Documentación de prueba",str(date+datetime.timedelta(days=7)))]
+            assert "Acceso restringido" in post(public,"booking","procedure_new",name="No autorizado")
+            # PDF access must remain private.
+            for route in ["finance-pdf&id=1","case-pdf&id="+str(proc_case)]:
+                try:
+                    get(public,route)
+                    raise AssertionError("Private PDF accessible")
+                except urllib.error.HTTPError as error:
+                    assert error.code==403
+                with admin.open(base+"?p="+route,timeout=25) as response:
+                    assert response.headers.get_content_type()=="application/pdf"
+                    assert response.read().startswith(b"%PDF-")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
