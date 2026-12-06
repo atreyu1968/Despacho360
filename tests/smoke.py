@@ -363,6 +363,12 @@ with tempfile.TemporaryDirectory() as data:
             assert "Operación local de laboratorio registrada" in post(admin,"vf-queue","vf_queue_run",queue_id="1",scenario="mixed",confirm="yes")
             assert "AceptadoConErrores" in get(admin,"vf-queue")
             assert "Lote no disponible" in post(admin,"vf-queue","vf_queue_run",queue_id="1",scenario="correct",confirm="yes")
+            assert "Solo se puede revisar el último intento final" in post(admin,"vf-queue","vf_lab_review",attempt_id="1",note="Intento no final",confirm="yes")
+            assert "Revisión de laboratorio registrada" in post(admin,"vf-queue","vf_lab_review",attempt_id="2",note="Revisión ficticia de resultados",confirm="yes")
+            assert "ya tiene una revisión registrada" in post(admin,"vf-queue","vf_lab_review",attempt_id="2",note="Duplicada",confirm="yes")
+            assert "Acceso restringido" in post(public,"booking","vf_lab_review",attempt_id="2",note="No permitido",confirm="yes")
+            assert "Aceptado con incidencias" in get(admin,"vf-queue")
+            assert "Revisión ficticia de resultados" in get(admin,"vf-queue")
             with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
                 assert db.execute("SELECT digest,request_xml FROM vf_lab_queue WHERE id=1").fetchone()==original
                 attempts=db.execute("SELECT scenario,result_json FROM vf_lab_attempts ORDER BY id").fetchall()
