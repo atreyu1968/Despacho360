@@ -19,7 +19,7 @@ function portal_login():never{
  $login=email();$password=req('password',1024);
  $a=q('SELECT * FROM portal_accounts WHERE login=?',[$login])->fetch();
  if(!$a||!(int)$a['enabled']||!password_verify($password,$a['password_hash']))throw new RuntimeException('Credenciales incorrectas.');
- session_regenerate_id(true);$_SESSION=[];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['portal_client']=(int)$a['client_id'];$_SESSION['portal_revision']=(int)$a['revision'];$_SESSION['portal_since']=time();audit('portal_login','clients',(int)$a['client_id']);redirect('portal');
+ session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['portal_client']=(int)$a['client_id'];$_SESSION['portal_revision']=(int)$a['revision'];$_SESSION['portal_since']=time();audit('portal_login','clients',(int)$a['client_id']);redirect('portal');
 }
 function portal_logout():never{
  $_SESSION=[];session_destroy();redirect('portal');
