@@ -118,6 +118,18 @@ with tempfile.TemporaryDirectory() as data:
             capture("19-configuracion-resend")
             page.locator("summary").filter(has_text="confirm ·").click()
             capture("20-plantillas-correo")
+            submit("finance&client=1","finance_new",dict(client_id=1,case_id=1,kind="Presupuesto",due=day))
+            submit("finance&id=1","finance_line",dict(description="Asesoramiento profesional",quantity="2",unit="100",tax_kind="IGIC",tax="7",withholding="15"))
+            submit("finance&id=1","finance_status",dict(status="Presentado"))
+            submit("finance&id=1","finance_status",dict(status="Aceptado"))
+            capture("21-presupuesto")
+            submit("finance&id=1","finance_convert",{})
+            submit("finance&id=2","finance_status",dict(status="Registrado"))
+            submit("finance&id=2","finance_payment",dict(amount="50",paid_on=str(datetime.datetime.now(ZoneInfo("Atlantic/Canary")).date()),method="Transferencia",reference="DEMO"))
+            capture("22-borrador-cobros")
+            for section,name in [("finance","23-gestion-economica"),("finance-print&id=2","24-documento-imprimible"),("clients&id=1&tab=finance","25-crm-economia")]:
+                page.goto(url+"?p="+section)
+                capture(name)
             browser.close()
     finally:
         server.terminate()
