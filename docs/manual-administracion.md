@@ -1,4 +1,4 @@
-# Manual de administración — Despacho360 v0.26.0
+# Manual de administración — Despacho360 1.0.0-RC1
 
 ## Finalidad y alcance
 
@@ -9,6 +9,8 @@ Organizar la atención al cliente, expedientes y trabajo profesional de un únic
 Instale en un contenedor Ubuntu dedicado conforme a [la guía operativa](guia-operativa-seguridad.md). Acceda con la contraseña administrativa creada durante la instalación. Desde Administración → Comprobar instalación revise las capacidades locales; un resultado Disponible no certifica el funcionamiento de los servicios externos. Active el segundo factor desde Seguridad y conserve un procedimiento de recuperación root. Configure la identidad corporativa en Organización e Identidad corporativa. Defina departamentos, sedes, profesionales y cuentas individuales.
 
 [Captura del panel](capturas/40-panel-redisenado.png) · [Identidad corporativa](capturas/41-identidad-corporativa.png) · [Ficha profesional](capturas/29-ficha-profesional.png)
+
+[Diagnóstico de instalación](capturas/71-diagnostico-instalacion.png) · [Ayuda integrada](capturas/72-ayuda-integrada.png).
 
 ## 2. Organización y catálogo
 
