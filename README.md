@@ -555,3 +555,10 @@ La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 qu
 - [Diagnóstico de instalación](docs/capturas/71-diagnostico-instalacion.png), [ayuda integrada](docs/capturas/72-ayuda-integrada.png) y [perfil Dirección](docs/capturas/73-personal-direccion.png), generados por CI.
 
 La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: instalación concreta en Proxmox, pruebas externas autorizadas, revisión independiente y finalización fiscal.
+
+## Auditoría de escala del candidato RC1
+
+- Paginación de 50 registros en agenda cronológica, expedientes e informe de margen; acceso a cita concreta desde calendario; 20 tarjetas diarias y enlace al día completo.
+- Índices y agregados SQL para mejorar consultas de disponibilidad, relaciones y paneles económicos. Sin alterar el criterio de cálculo del margen.
+- [Auditoría de escala y concurrencia](docs/auditoria-escala-rc1.md). Ensayo aislado con 5.000 clientes, 20 profesionales, 50.000 citas y 10.000 expedientes, comprobaciones económicas y solicitudes simultáneas. [Resultado de carga](https://github.com/atreyu1968/Despacho360/actions/runs/47707691329).
+- Pendiente confirmación de las nuevas pruebas acumuladas y de carga. El paquete RC1 anterior no contiene estos cambios. No es una versión estable de producción.
