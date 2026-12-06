@@ -42,6 +42,23 @@ with tempfile.TemporaryDirectory() as data:
             assert "Solicitud ficticia" not in get(public,"booking")
             assert "Estado actualizado" in post(admin,"agenda","appointment_status",id="2",status="Cancelada")
             assert "Solicitud registrada" in post(public,"booking","public_book",time="09:45",**common,**details)
+            # Schedule changes must preserve active bookings; blocks must reject collisions.
+            assert "coincide con citas activas" in post(admin,"availability&staff=1","block_add",staff="1",starts=str(date)+"T09:00",ends=str(date)+"T10:00",kind="Reunión")
+            assert "Disponibilidad actualizada" in post(admin,"availability&staff=1","block_add",staff="1",starts=str(date)+"T13:00",ends=str(date)+"T15:00",kind="Formación")
+            assert "Horario no disponible" in post(admin,"agenda","book",client="1",time="13:15",**common)
+            assert "Disponibilidad actualizada" in post(admin,"availability&staff=1","block_remove",staff="1",id="1")
+            assert "Cita registrada" in post(admin,"agenda","book",client="1",time="13:15",**common)
+            schedule={}
+            for weekday in range(1,6):
+                schedule[f"open_{weekday}_a"]="09:00"
+                schedule[f"close_{weekday}_a"]="14:00"
+                schedule[f"open_{weekday}_b"]="15:00"
+                schedule[f"close_{weekday}_b"]="18:00"
+            assert "Disponibilidad actualizada" in post(admin,"availability&staff=1","schedule_save",staff="1",**schedule)
+            assert "Horario no disponible" in post(admin,"agenda","book",client="1",time="14:15",**common)
+            assert "Cita registrada" in post(admin,"agenda","book",client="1",time="16:00",**common)
+            slots=get(public,"booking&staff=1&service=1&date="+str(date))
+            assert "Consultar horas disponibles" in slots and ">15:00</a>" in slots and ">14:15</a>" not in slots
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
