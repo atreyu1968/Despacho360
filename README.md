@@ -599,3 +599,9 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - [Validación oficial XSD de entrada y respuestas](https://github.com/atreyu1968/Despacho360/actions/runs/47710346592): lote sintético y cuatro escenarios de respuesta validados; casos inválidos rechazados. Corrección del espacio de nombres de registro duplicado. Sin remitir datos ni utilizar certificados.
 - [Informe visual](docs/auditoria-visual-rc1.md) · [Informe de estabilidad](docs/auditoria-estabilidad-rc1.md) · [Laboratorio de transporte](docs/verifactu-transporte-pruebas.md).
 - Pendiente repetir la suite general con la corrección SOAP, completar rectificaciones/subsanaciones y pruebas autorizadas de integración, revisar seguridad de forma independiente y actualizar el paquete. El piloto no emite facturas fiscales.
+
+## Rectificaciones y subsanaciones XML RC1
+
+- Cuatro casos independientes de laboratorio: R1/I, R1/S, subsanación de alta aceptada y subsanación tras rechazo inicial. IGIC 7 %, referencias SIM, huellas encadenadas, descargas administrativas. No se usan datos de clientes ni se remite XML.
+- [Manual de casos](docs/verifactu-rectificaciones-xml.md) · [Validación oficial XSD 47710800477](https://github.com/atreyu1968/Despacho360/actions/runs/47710800477) · [Regresión de permisos 47710806617](https://github.com/atreyu1968/Despacho360/actions/runs/47710806617): satisfactorias.
+- La validación no equivale a conformidad fiscal ni a aceptación en la AEAT. El módulo fiscal sigue bloqueado para emisión real. Pendientes: subsanaciones de anulaciones, reconciliación de respuestas reales, flujo de remisión, revisión independiente y paquete actualizado.
