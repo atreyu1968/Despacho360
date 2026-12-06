@@ -4,6 +4,7 @@ import datetime, os, re, socket, subprocess, tempfile, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
+from responsive_audit import audit_layout
 
 root = Path(__file__).resolve().parents[1]
 output = root / "docs" / "capturas"
@@ -389,6 +390,7 @@ with tempfile.TemporaryDirectory() as data:
             scoped.locator('[role="status"]').filter(has_text=re.compile("Página 1|No se encontraron")).wait_for()
             assert scoped.locator('select').input_value()==""
             assert scoped.locator('option[value="1"]').count()==0
+            audit_layout(page,public,cp,ep,dp,url,output)
             browser.close()
     finally:
         server.terminate()
