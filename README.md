@@ -1,4 +1,4 @@
-# Despacho360 · v0.19.0 piloto
+# Despacho360 · v0.20.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -424,3 +424,18 @@ sudo bash /opt/despacho360/enable-pdf.sh
 - [Constancia de cobro PDF](docs/capturas/59-cobro-pdf.png)
 
 La ejecución anterior de v0.18.0 fue cancelada por la concurrencia de nuevos commits. La suite acumulada de v0.19.0 vuelve a comprobar sus operaciones y capturas. No dar por validadas las nuevas funciones hasta obtener un resultado satisfactorio. Sigue siendo un piloto para datos ficticios: facturación fiscal, revisión independiente y pruebas reales de instalación pendientes.
+
+## Laboratorio de facturación v0.20.0
+
+- Configuración ficticia de emisor y territorio (Canarias/IVA); no modifica los datos corporativos.
+- Series independientes con prefijo SIM y numeración secuencial transaccional, sin asignar números fiscales.
+- Comprobación aritmética de borradores y datos básicos; agrupación por impuesto y tipo, total antes de retenciones e importe a pagar.
+- Instantáneas JSON locales encadenadas mediante una huella propia, con restricciones de actualización y borrado en SQLite. No es la huella reglamentaria VERI*FACTU.
+- Solo simulación básica positiva con tipo de impuesto positivo. Exenciones, no sujeción, tipos cero, rectificaciones y regímenes especiales no implementados.
+- Sin emisión fiscal, envío a la AEAT, QR fiscal, firma o declaración responsable.
+- [Hoja de ruta fiscal y fuentes oficiales](docs/hoja-ruta-facturacion-fiscal.md).
+
+### Corrección de v0.19.0
+La ejecución 47701340809 falló en una descarga XLSX con HTTP 503. Se corrigieron las columnas SQL con nombres repetidos en los informes de agenda y tareas y se añadió información diagnóstica en las pruebas. La suite acumulada deberá confirmar que todas las exportaciones funcionan.
+
+Las nuevas comprobaciones de simulación quedan pendientes del resultado de CI. Las capturas nuevas del laboratorio no se han incorporado todavía. La aplicación sigue siendo un piloto para datos ficticios.
