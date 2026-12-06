@@ -114,6 +114,10 @@ with tempfile.TemporaryDirectory() as data:
             for section,name in [("cases&id=1","16-expediente-detalle"),("tasks","17-tareas-plazos"),("clients&id=1&tab=documents","18-crm-documentos")]:
                 page.goto(url+"?p="+section)
                 capture(name)
+            page.goto(url+"?p=mail")
+            capture("19-configuracion-resend")
+            page.locator("summary").filter(has_text="confirm ·").click()
+            capture("20-plantillas-correo")
             browser.close()
     finally:
         server.terminate()
