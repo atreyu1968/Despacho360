@@ -28,7 +28,7 @@ function vf_soap_response_fixture(string $scenario):string{
  foreach(vf_soap_expected() as $j=>$id){
   $xml.='<r:RespuestaLinea><r:IDFactura><i:IDEmisorFactura>'.$id['issuer'].'</i:IDEmisorFactura><i:NumSerieFactura>'.$id['number'].'</i:NumSerieFactura><i:FechaExpedicionFactura>'.$id['date'].'</i:FechaExpedicionFactura></r:IDFactura><r:Operacion><i:TipoOperacion>'.$id['operation'].'</i:TipoOperacion></r:Operacion><r:EstadoRegistro>'.$states[$j].'</r:EstadoRegistro>';
   if($states[$j]!=='Correcto')$xml.='<r:CodigoErrorRegistro>'.($scenario==='duplicate'?'3000':'99999').'</r:CodigoErrorRegistro><r:DescripcionErrorRegistro>Incidencia exclusivamente simulada</r:DescripcionErrorRegistro>';
-  if($scenario==='duplicate'&&$j===0)$xml.='<r:RegistroDuplicado><r:IdPeticionRegistroDuplicado>SIM-PREVIO</r:IdPeticionRegistroDuplicado><r:EstadoRegistroDuplicado>Correcta</r:EstadoRegistroDuplicado></r:RegistroDuplicado>';
+  if($scenario==='duplicate'&&$j===0)$xml.='<r:RegistroDuplicado><i:IdPeticionRegistroDuplicado>SIM-PREVIO</i:IdPeticionRegistroDuplicado><i:EstadoRegistroDuplicado>Correcta</i:EstadoRegistroDuplicado></r:RegistroDuplicado>';
   $xml.='</r:RespuestaLinea>';
  }
  return $xml.'</r:RespuestaRegFactuSistemaFacturacion></s:Body></s:Envelope>';
@@ -62,9 +62,9 @@ function vf_soap_parse(string $raw):array{
   $index=array_search($id,$expected,true);
   if($index===false||isset($matched[$index]))throw new RuntimeException('Respuesta no corresponde unívocamente al lote.');
   $matched[$index]=true;
-  $status=$get('r:EstadoRegistro',$line);$duplicate=$get('r:RegistroDuplicado/r:EstadoRegistroDuplicado',$line);
+  $status=$get('r:EstadoRegistro',$line);$duplicate=$get('r:RegistroDuplicado/i:EstadoRegistroDuplicado',$line);
   if(!in_array($status,['Correcto','AceptadoConErrores','Incorrecto'],true)||($duplicate!==''&&(!in_array($duplicate,['Correcta','AceptadaConErrores','Anulada'],true)||$status!=='Incorrecto')))throw new RuntimeException('Estado de registro desconocido.');
-  $lines[$index]=$id+['status'=>$status,'error'=>substr($get('r:CodigoErrorRegistro',$line),0,20),'description'=>substr($get('r:DescripcionErrorRegistro',$line),0,500),'duplicate'=>$duplicate,'duplicate_request'=>substr($get('r:RegistroDuplicado/r:IdPeticionRegistroDuplicado',$line),0,60)];
+  $lines[$index]=$id+['status'=>$status,'error'=>substr($get('r:CodigoErrorRegistro',$line),0,20),'description'=>substr($get('r:DescripcionErrorRegistro',$line),0,500),'duplicate'=>$duplicate,'duplicate_request'=>substr($get('r:RegistroDuplicado/i:IdPeticionRegistroDuplicado',$line),0,60)];
  }
  if(count($lines)!==count($expected))throw new RuntimeException('Respuesta incompleta.');
  ksort($lines);$states=array_column($lines,'status');
