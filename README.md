@@ -569,3 +569,11 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - Listados de economía, contratos, tareas y vencimientos paginados. Los totales económicos se calculan sobre el conjunto filtrado.
 - [Informe técnico y resultados](docs/selectores-y-listados.md). La [prueba de carga 47708371307](https://github.com/atreyu1968/Despacho360/actions/runs/47708371307) fue satisfactoria: reducción de HTML del 87,1 % en expedientes, 92,7 % en agenda y 95,2 % en rentabilidad. Se mantuvieron las garantías de concurrencia ensayadas.
 - Capturas 74 y 75 y pruebas de navegador pendientes de confirmación. El paquete RC1 anterior no contiene estos cambios.
+
+## Revisión de permisos y trazabilidad RC1
+
+- Caducidad de sesión uniforme (8 horas máximas, 30 minutos de inactividad); limitación de intentos de cambio de contraseña del personal.
+- Auditoría con tipo de actor e identificador cuando procede; registros antiguos sin atribuir. Rutas privadas de lectura limitadas a GET.
+- [Matriz de permisos y auditoría interna](docs/auditoria-accesos-rc1.md). Nuevo workflow de regresión de autorizaciones, revocación, integridad de objetos y caducidad.
+- Las pruebas visuales de los selectores de la revisión anterior superaron la ejecución 47708444951. Las nuevas pruebas de accesos deben confirmarse por separado.
+- No se declara seguridad integral ni aptitud para producción. El paquete RC1 anterior no contiene los cambios recientes.
