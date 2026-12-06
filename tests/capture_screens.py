@@ -76,6 +76,11 @@ with tempfile.TemporaryDirectory() as data:
             mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,locale="es-ES").new_page()
             mobile.goto(url+"?p=booking")
             capture("10-reserva-movil",mobile)
+            page.goto(url+"?p=availability&staff=1")
+            capture("12-disponibilidad")
+            public.goto(url+"?p=booking&staff=1&service=1&date="+str(day))
+            assert public.locator(".slot-grid a").count()>0
+            capture("13-horas-libres",public)
             browser.close()
     finally:
         server.terminate()
