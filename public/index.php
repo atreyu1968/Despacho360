@@ -58,10 +58,13 @@ require_once __DIR__.'/availability.php';
 availability_schema();
 require_once __DIR__.'/crm.php';
 crm_schema();
+require_once __DIR__.'/work.php';
+work_schema();
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 $admin=($_SESSION['admin']??false)===true;
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=$page==='booking';
+if($page==='download')document_download($admin);
 $error='';$notice=$_SESSION['notice']??'';unset($_SESSION['notice']);
 if($_SERVER['REQUEST_METHOD']==='POST'){
  try{
@@ -76,6 +79,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='logout'){$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
+   case 'task_add':
+   case 'task_toggle':
+   case 'action_add':
+   case 'case_edit':
+    work_action($action);
+   case 'doc_add':
+   case 'doc_version':
+   case 'request_add':
+   case 'request_status':
+    document_action($action);
    case 'client_edit':
    case 'contact_save':
    case 'contact_remove':
@@ -98,7 +111,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $due=val('due',10);if($due!==''&&!day($due))throw new RuntimeException('Fecha no válida.');
     q('INSERT INTO cases(client_id,staff_id,title,status,due,notes) VALUES(?,?,?,?,?,?)',[ident('client'),ident('staff'),req('title'),'Abierto',$due,val('notes',5000)]);$target='cases';break;
    case 'case_status':
-    $id=ident('id');q('UPDATE cases SET status=? WHERE id=?',[choice('status',['Abierto','En tramitación','Pendiente de cliente','Cerrado']),$id]);$target='cases';break;
+    $id=ident('id');$status=choice('status',['Abierto','En tramitación','Pendiente de cliente','Cerrado']);$db->exec('BEGIN IMMEDIATE');try{if($status==='Cerrado'&&q('SELECT 1 FROM case_tasks WHERE case_id=? AND done=0',[$id])->fetchColumn())throw new RuntimeException('Complete las tareas pendientes antes de cerrar.');q('UPDATE cases SET status=? WHERE id=?',[$status,$id]);$db->exec('COMMIT');}catch(Throwable $ex){$db->exec('ROLLBACK');throw $ex;}$target='cases';break;
    case 'book':
    case 'public_book':
     $isPublic=$action==='public_book';
@@ -145,11 +158,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','services'=>'Servicios','cases'=>'Expedientes','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','audit'=>'Auditoría'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Despacho360</title><link rel="stylesheet" href="style.css"></head><body>
 <?php if($admin&&!$public):?><aside><a class="brand" href="?p=home">D<span>360</span> <small>DESPACHO</small></a><p class="side-label">ESPACIO DE TRABAJO</p><?php foreach($nav as $k=>$label):?><a class="<?= $page===$k?'active':'' ?>" href="?p=<?=e($k)?>"><?=e($label)?></a><?php endforeach;?><a href="?p=booking">Portal de reservas ↗</a><?=form('logout')?><button class="logout">Cerrar sesión</button></form></aside><?php endif;?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><strong>Despacho360</strong><span>Gestión profesional · v0.4.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><strong>Despacho360</strong><span>Gestión profesional · v0.5.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a></p></section>
 <?php elseif($page==='booking'):?><?php render_free_slots();?><section class="auth" id="booking-form"><span class="eyebrow">ATENCIÓN AL CLIENTE</span><h1>Solicite una cita</h1><p>La reserva queda pendiente de confirmación por el despacho. Consulte las horas libres según el profesional y el servicio (hora canaria).</p>
@@ -158,8 +171,11 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='clients'):?><?php render_crm();?>
 <?php elseif($page==='staff'): $isClient=false;?><h1><?=e($nav[$page])?></h1><section><h2>Nuevo registro</h2><?=form($isClient?'client':'staff').field('name','Nombre o razón social').field('email','Correo','email',false).($isClient?field('phone','Teléfono','tel',false).field('tax_id','NIF/CIF','text',false):field('department','Departamento','text',false))?><button>Guardar</button></form></section><section><h2>Directorio</h2><?php table($isClient?['ID','Nombre','Correo','Teléfono','NIF/CIF']:['ID','Nombre','Correo','Departamento'],rows('SELECT * FROM '.($isClient?'clients':'staff').' ORDER BY name'));?></section>
 <?php elseif($page==='services'):?><h1>Catálogo de servicios</h1><section><h2>Nuevo servicio</h2><?=form('service').field('name','Denominación').field('duration','Duración en minutos (múltiplo de 15)','number',true,'45').field('price','Tarifa orientativa en euros (usar punto decimal)','text',true,'0')?><button>Guardar servicio</button></form></section><section><?php table(['ID','Servicio','Minutos','Tarifa (€)'],rows("SELECT id,name,duration,printf('%.2f',price_cents/100.0) FROM services ORDER BY name"));?></section>
-<?php elseif($page==='cases'):?><h1>Expedientes</h1><section><h2>Abrir expediente</h2><?=form('case').selectField('client','Cliente',options(rows('SELECT * FROM clients ORDER BY name'),'name',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0))).selectField('staff','Responsable',options(rows('SELECT * FROM staff ORDER BY name'))).field('title','Asunto').field('due','Vencimiento','date',false)?><label>Notas<textarea name="notes" maxlength="5000"></textarea></label><button>Abrir expediente</button></form></section><section><h2>Expedientes registrados</h2><?php foreach(rows('SELECT x.*,c.name client,s.name staff FROM cases x JOIN clients c ON c.id=x.client_id JOIN staff s ON s.id=x.staff_id ORDER BY x.id DESC') as $r):?><article class="record"><strong>EXP-<?=e(sprintf('%06d',$r['id']))?> · <?=e($r['title'])?></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['status'])?> · <?=e($r['due'])?></p><p><?=e($r['notes'])?></p><?=form('case_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Nuevo estado',enums(['Abierto','En tramitación','Pendiente de cliente','Cerrado']))?><button>Actualizar</button></form></article><?php endforeach;?></section>
+<?php elseif($page==='documents'):?><?php render_documents();?>
+<?php elseif($page==='tasks'):?><?php render_tasks();?>
+<?php elseif($page==='cases'&&crm_id()):?><?php render_case_detail(crm_id());?>
+<?php elseif($page==='cases'):?><h1>Expedientes</h1><section><h2>Abrir expediente</h2><?=form('case').selectField('client','Cliente',options(rows('SELECT * FROM clients ORDER BY name'),'name',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0))).selectField('staff','Responsable',options(rows('SELECT * FROM staff ORDER BY name'))).field('title','Asunto').field('due','Vencimiento','date',false)?><label>Notas<textarea name="notes" maxlength="5000"></textarea></label><button>Abrir expediente</button></form></section><section><h2>Expedientes registrados</h2><?php foreach(rows('SELECT x.*,c.name client,s.name staff FROM cases x JOIN clients c ON c.id=x.client_id JOIN staff s ON s.id=x.staff_id ORDER BY x.id DESC') as $r):?><article class="record"><strong><a href="?p=cases&amp;id=<?=e($r['id'])?>">EXP-<?=e(sprintf('%06d',$r['id']))?> · <?=e($r['title'])?></a></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['status'])?> · <?=e($r['due'])?></p><p><?=e($r['notes'])?></p><?=form('case_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Nuevo estado',enums(['Abierto','En tramitación','Pendiente de cliente','Cerrado']))?><button>Actualizar</button></form></article><?php endforeach;?></section>
 <?php elseif($page==='availability'):?><h1>Disponibilidad de profesionales</h1><?php render_availability();?>
 <?php elseif($page==='agenda'):?><h1>Agenda y citas</h1><?php require_once __DIR__.'/calendar.php'; render_calendar();?><section><h2>Nueva cita</h2><?=form('book').selectField('client','Cliente',options(rows('SELECT * FROM clients ORDER BY name'),'name',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0))).selectField('staff','Profesional',options(rows('SELECT * FROM staff ORDER BY name'))).selectField('service','Servicio',options(rows('SELECT * FROM services ORDER BY name'))).field('date','Fecha','date',true,date('Y-m-d')).field('time','Hora','time').selectField('mode','Modalidad',enums(['Presencial','Telefónica','Videollamada']))?><button>Registrar cita</button></form></section><section><h2>Agenda cronológica</h2><form method="get" class="filter"><input type="hidden" name="p" value="agenda"><?=field('date','Filtrar por día','date',false,is_string($_GET['date']??null)?$_GET['date']:'')?><button>Filtrar</button><a href="?p=agenda">Ver todas</a></form><?php $filter=is_string($_GET['date']??null)&&day($_GET['date'])?$_GET['date']:null;foreach(rows('SELECT a.*,coalesce(c.name,a.contact_name) client,s.name service,t.name staff FROM appointments a LEFT JOIN clients c ON c.id=a.client_id JOIN services s ON s.id=a.service_id JOIN staff t ON t.id=a.staff_id '.($filter?'WHERE substr(a.starts,1,10)=? ':'').'ORDER BY a.starts DESC',$filter?[$filter]:[]) as $r):?><article class="record" id="cita-<?=e($r['id'])?>"><strong><?=e($r['starts'])?> – <?=e(substr($r['ends'],11))?> · <?=e($r['service'])?></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['mode'])?> · <b><?=e($r['status'])?></b></p><?php if(!$r['client_id']):?><p><?=e($r['contact_email'])?> · <?=e($r['contact_phone'])?></p><?php endif;if(in_array($r['status'],['Pendiente','Confirmada'],true)):?><?=form('appointment_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Cambiar estado',enums(['Confirmada','Cancelada','Realizada','No presentada']))?><button>Actualizar cita</button></form><?php endif;?></article><?php endforeach;?></section>
 <?php elseif($page==='audit'):?><h1>Registro de actividad</h1><section><?php table(['Fecha','Acción','Entidad','Registro'],rows('SELECT at,action,entity,entity_id FROM audit ORDER BY id DESC LIMIT 200'));?></section><?php endif;?>
-</main><footer>Despacho360 · Versión piloto 0.4.0</footer></div></body></html>
+</main><footer>Despacho360 · Versión piloto 0.5.0</footer></div></body></html>
