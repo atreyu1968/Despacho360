@@ -392,7 +392,7 @@ with tempfile.TemporaryDirectory() as data:
             assert scoped.locator('option[value="1"]').count()==0
             page.goto(url+"?p=vf-technical")
             corrections=page.locator("section").filter(has=page.get_by_role("heading",name="Rectificaciones y subsanaciones · ejemplos XML"))
-            assert corrections.get_by_role("link",name="Descargar XML de laboratorio").count()==4
+            assert corrections.get_by_role("link",name="Descargar XML de laboratorio").count()==6
             corrections.screenshot(path=str(output/"81-verifactu-rectificaciones-xml.png"),animations="disabled")
             audit_layout(page,public,cp,ep,dp,url,output)
             browser.close()
