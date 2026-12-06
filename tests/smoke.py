@@ -276,6 +276,26 @@ with tempfile.TemporaryDirectory() as data:
                 with admin.open(base+"?p="+route,timeout=25) as response:
                     assert response.headers.get_content_type()=="application/pdf"
                     assert response.read().startswith(b"%PDF-")
+            # Operational staff permissions: re-enable accounts after session-epoch test.
+            assert "Organización actualizada" in post(admin,"staff&id=1","team_account",staff_id="1",email="staff1@example.invalid",role="Profesional",enabled="1")
+            assert "Mis citas" in post(employee,"team","team_login",email="staff1@example.invalid",password="DemoStaff123!")
+            assert "Agenda general" in post(reception,"team","team_login",email="staff2@example.invalid",password="DemoStaff456!")
+            assert "Operación guardada" in post(employee,"team","team_record_action",case_id=str(proc_case),title="Revisión profesional propia",minutes="30",notes="Actuación ficticia")
+            assert "Operación guardada" in post(employee,"team","team_case_progress",case_id=str(proc_case),status="En tramitación")
+            assert "Acceso restringido" in post(reception,"team","team_record_action",case_id=str(proc_case),title="No permitido",minutes="30")
+            assert "Registro guardado" in post(admin,"cases","case",client="1",staff="2",title="Expediente ajeno de prueba")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                foreign_case=db.execute("SELECT id FROM cases WHERE title='Expediente ajeno de prueba'").fetchone()[0]
+            assert "Expediente no disponible" in post(employee,"team","team_record_action",case_id=str(foreign_case),title="No permitido",minutes="10")
+            assert "Expediente ajeno de prueba" not in get(employee,"team")
+            assert "Acceso restringido" in post(employee,"team","reception_book",client="1",staff="2",service="1",date=str(date),time="11:00",mode="Presencial",verified="yes")
+            assert "Operación guardada" in post(reception,"team","reception_book",client="1",staff="2",service="1",date=str(date),time="11:00",mode="Presencial",verified="yes")
+            assert "Franja ocupada" in post(reception,"team","reception_book",client="1",staff="2",service="1",date=str(date),time="11:00",mode="Presencial",verified="yes")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                reception_id=db.execute("SELECT id FROM appointments WHERE staff_id=2 AND starts=?",(str(date)+" 11:00",)).fetchone()[0]
+                assert db.execute("SELECT staff_id,minutes FROM case_actions WHERE case_id=?",(proc_case,)).fetchall()==[(1,30)]
+            assert "Operación guardada" in post(reception,"team","reception_status",appointment_id=str(reception_id),status="Cancelada",verified="yes")
+            assert "Bienvenido" in get(reception,"finance")
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
