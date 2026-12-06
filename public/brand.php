@@ -53,7 +53,7 @@ function dashboard_metric(string $label,string $sql,array $args,string $link):vo
 function render_dashboard():void{
  $today=date('Y-m-d');$now=date('Y-m-d H:i');$week=date('Y-m-d',strtotime('+7 days'));
  echo '<div class="dashboard-title"><div><span class="eyebrow">PANEL DE CONTROL</span><h1>Actividad del despacho</h1><p class="muted">'.e(date('d/m/Y')).' · Hora de Canarias</p></div><div class="dashboard-actions"><a class="button" href="?p=agenda">Nueva cita</a><a class="button secondary-button" href="?p=cases">Nuevo expediente</a></div></div><div class="metrics dashboard-metrics">';
- dashboard_metric('Citas de hoy',"SELECT count(*) FROM appointments WHERE substr(starts,1,10)=? AND status IN ('Pendiente','Confirmada')",[$today],'agenda');
+ dashboard_metric('Citas de hoy',"SELECT count(*) FROM appointments WHERE starts>=? AND starts<? AND status IN ('Pendiente','Confirmada')",[$today,date('Y-m-d',strtotime('+1 day'))],'agenda');
  dashboard_metric('Clientes','SELECT count(*) FROM clients',[],'clients');
  dashboard_metric('Expedientes abiertos',"SELECT count(*) FROM cases WHERE status<>'Cerrado'",[],'cases');
  dashboard_metric('Reservas pendientes',"SELECT count(*) FROM appointments WHERE status='Pendiente'",[],'agenda');
@@ -66,7 +66,7 @@ function render_dashboard():void{
  foreach($tasks as $r)echo '<div class="dashboard-item"><a href="?p=cases&amp;id='.e($r['case_id']).'"><strong>'.e($r['title']).'</strong><small>'.e($r['expediente']).'</small></a><span class="'.($r['due']<$today?'overdue':'').'">'.e($r['due']).'</span></div>';
  if(!$tasks)echo '<p class="muted">No hay tareas próximas o vencidas.</p>';
  echo '</section></div><div class="dashboard-columns"><section><h2>Seguimiento económico</h2><p class="muted">Documentos internos registrados · no fiscales</p>';
- $total=0;$paid=0;foreach(rows("SELECT id FROM finance_docs WHERE kind='Borrador de factura' AND status='Registrado'") as $r){$t=finance_totals((int)$r['id']);$total+=$t['total'];$paid+=$t['paid'];}
+ [$total,$paid]=registered_economy();
  echo '<div class="dashboard-item"><span>Importes registrados</span><strong>'.e(finance_money($total)).'</strong></div><div class="dashboard-item"><span>Cobros registrados</span><strong>'.e(finance_money($paid)).'</strong></div><div class="dashboard-item"><span>Pendiente de cobro</span><strong>'.e(finance_money($total-$paid)).'</strong></div><a href="?p=finance">Abrir gestión económica →</a></section><section><h2>Accesos rápidos</h2><div class="quick-links">';
  foreach(['clients'=>'Clientes','documents'=>'Archivo documental','contracts'=>'Contratos e igualas','reports'=>'Informes','mail'=>'Comunicaciones','assistant'=>'Asistente IA','branding'=>'Identidad corporativa'] as $k=>$label)echo '<a href="?p='.e($k).'">'.e($label).' →</a>';
  echo '</div></section></div>';
