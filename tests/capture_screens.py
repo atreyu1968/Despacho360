@@ -308,6 +308,12 @@ with tempfile.TemporaryDirectory() as data:
             capture("65-verifactu-lote-xml")
             response=ctx.request.get(url+"?p=vf-fixture-xml")
             assert response.ok and b"SIM-XML-000001" in response.body() and b"RegistroAnulacion" in response.body()
+            page.goto(url+"?p=vf-queue")
+            capture("66-verifactu-cola")
+            submit("vf-queue","vf_queue_add",dict(confirm=True))
+            capture("67-verifactu-lote-pendiente")
+            submit("vf-queue","vf_queue_run",dict(scenario="mixed",confirm=True))
+            capture("68-verifactu-respuesta-parcial")
             browser.close()
     finally:
         server.terminate()
