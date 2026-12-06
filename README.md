@@ -1,4 +1,4 @@
-# Despacho360 · v0.14.0 piloto
+# Despacho360 · v0.15.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -344,3 +344,16 @@ El nuevo actualizador valida el código y una copia de la base antes de activar 
 **Primera transición desde una versión anterior:** el actualizador anterior no contiene estas comprobaciones. Haga una copia manual consistente y pruebe primero en una instancia desechable. Para instalaciones nuevas, install.sh configura el directorio de sesiones dedicado y PHP cURL; en instalaciones existentes, revise manualmente el pool FPM y la extensión cURL. Antes de exposición pública, configure HTTPS y cookies Secure.
 
 El ciclo completo con systemd/Ubuntu está pendiente de prueba real. Las nuevas comprobaciones de CI no sustituyen esa prueba. La aplicación sigue siendo un piloto para datos ficticios.
+
+## Revisión funcional de agenda y catálogo v0.15.0
+
+- Edición de denominación, duración y tarifa de servicios. Los importes admiten coma o punto decimal y se almacenan en céntimos. La duración de las reservas ya registradas no se recalcula. El nombre del catálogo es compartido con el historial.
+- Si una solicitud pública sin cliente asociado coincide por correo con una ficha existente, se exige revisión y vinculación explícita por el administrador antes de confirmar. No se asigna automáticamente a partir del correo ni se considera que el correo pruebe identidad. No es una fusión general de duplicados.
+- Reprogramación administrativa de citas pendientes o confirmadas futuras: conserva servicio, duración y estado, permite cambiar profesional, fecha y hora, registra el motivo, conserva la cita original cancelada y crea otra enlazada. Si existe conflicto no modifica la cita original. Se generan notificaciones en la cola si Resend está habilitado.
+- El portal también conserva la duración original al cambiar una cita. Las reservas verifican la duración del catálogo y la vigencia de la sesión dentro de la transacción.
+
+### Capturas previstas
+- [Edición de servicios](docs/capturas/48-edicion-servicio.png)
+- [Reprogramación administrativa](docs/capturas/49-reprogramacion-administrativa.png)
+
+Pruebas funcionales y capturas condicionadas a CI. No se ha realizado una prueba real de instalación en Proxmox ni validado correo con credenciales reales. Sigue siendo un piloto para datos ficticios.
