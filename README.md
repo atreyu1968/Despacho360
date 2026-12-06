@@ -1,4 +1,4 @@
-# Despacho360 · v0.5.0 piloto
+# Despacho360 · v0.6.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -143,3 +143,36 @@ Las capturas se generan cuando pasan las pruebas. Pendientes: fotografía o logo
 - [Documentos en CRM](docs/capturas/18-crm-documentos.png)
 
 Pendientes: fotografías, plantillas de procedimientos, avisos automáticos, portal privado, permisos multiusuario, facturación y Resend. Capturas nuevas condicionadas a la ejecución correcta de CI.
+
+## Comunicaciones v0.6.0 — Resend
+
+En el menú **Comunicaciones**, configure el correo remitente de un dominio verificado en Resend, el nombre del despacho, la clave API y la antelación de los recordatorios. Los envíos permanecen desactivados de forma predeterminada. La clave se guarda en `/var/lib/despacho360/resend.key` con permisos 0600, fuera de la raíz web y fuera del repositorio. La copia SQLite no incluye la clave; reconfigúrela tras restaurar. No se cifra en reposo en esta versión.
+
+Las confirmaciones, cancelaciones, solicitudes de cita y de documentación se registran en una cola transaccional. Los recordatorios de citas confirmadas se programan para la antelación configurada, si todavía queda tiempo suficiente. Las plantillas se pueden editar. Se pueden cancelar mensajes pendientes.
+
+### Activar el trabajador de correo
+
+Tras instalar o actualizar la aplicación:
+
+```bash
+sudo bash /opt/despacho360/enable-mail.sh
+```
+
+Instala PHP cURL y el temporizador systemd de cinco minutos. Para comprobar:
+
+```bash
+systemctl status despacho360-mail.timer
+journalctl -u despacho360-mail.service -n 30
+```
+
+El temporizador no envía nada mientras la opción de correo permanezca desactivada. Activar únicamente con autorización, dominio verificado y destinatarios de prueba propios. Los mensajes pendientes se pueden cancelar desde el panel antes de activar el trabajador. Desactivar la opción detiene nuevos envíos del trabajador, pero conserva la cola.
+
+La aceptación por Resend no equivale a entrega al destinatario. No hay webhooks ni recepción de mensajes en esta versión. Los estados inciertos quedan para revisión manual, sin reintento automático para evitar duplicados. Se usa una clave de idempotencia por evento. Puede existir una carrera si una cita cambia mientras el mensaje ya está siendo enviado. Los avisos de vencimientos de tareas, fotografías, portal privado y facturación quedan pendientes.
+
+No se realizan envíos reales durante las pruebas de integración.
+
+### Capturas
+- [Configuración Resend](docs/capturas/19-configuracion-resend.png)
+- [Plantillas de correo](docs/capturas/20-plantillas-correo.png)
+
+Las nuevas capturas estarán disponibles tras superar la ejecución de GitHub Actions.
