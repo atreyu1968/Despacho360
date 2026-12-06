@@ -30,3 +30,7 @@ Workflow access.yml: pruebas deterministas de límites de caducidad y casos HTTP
 
 ## Pendientes
 Pruebas prolongadas, inspección visual multirresolución, auditoría independiente de vulnerabilidades, revisión de controles de proxy y autorización concurrente durante revocación, protección de datos, firma y conservación de auditoría. La caducidad temporal se verifica mediante pruebas unitarias deterministas; no mediante espera real de ocho horas. No se garantiza el aislamiento entre sedes o múltiples despachos en una misma instancia.
+
+## Resultado comprobado
+
+La [ejecución 47708943518](https://github.com/atreyu1968/Despacho360/actions/runs/47708943518) concluyó satisfactoriamente. El registro del trabajo 146269854975 confirma las 208 comprobaciones contabilizadas de perfiles y objetos, las pruebas adicionales de métodos, conservación de registros tras rechazos, revocación y atribución de actores, y los límites temporales deterministas. No se ha ejecutado una auditoría independiente ni una instalación en Proxmox.
