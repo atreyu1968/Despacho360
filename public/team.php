@@ -26,7 +26,7 @@ function team_login():never{
  throttle('team-login',10,900);$login=email();$password=req('password',72);
  $r=q('SELECT * FROM team_accounts WHERE login=?',[$login])->fetch();
  if(!$r||!(int)$r['enabled']||!password_verify($password,$r['password_hash']))throw new RuntimeException('Credenciales incorrectas.');
- session_regenerate_id(true);$_SESSION=[];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['team_staff']=(int)$r['staff_id'];$_SESSION['team_revision']=(int)$r['revision'];$_SESSION['team_since']=time();
+ session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['team_staff']=(int)$r['staff_id'];$_SESSION['team_revision']=(int)$r['revision'];$_SESSION['team_since']=time();
  team_event((int)$r['staff_id'],'login');redirect('team');
 }
 function team_logout():never{$_SESSION=[];session_destroy();redirect('team');}
