@@ -27,7 +27,7 @@ jobs:
       - name: Instalar dependencias
         run: |
           sudo apt-get update
-          sudo apt-get install -y php-cli php-sqlite3 sqlite3 python3-reportlab python3-openpyxl fonts-dejavu-core poppler-utils
+          sudo apt-get install -y php-cli php-sqlite3 sqlite3 python3-reportlab python3-openpyxl python3-lxml fonts-dejavu-core poppler-utils
           php -r 'if (!in_array("sqlite", PDO::getAvailableDrivers(), true)) exit(1);'
           python -m pip install playwright
           python -m playwright install --with-deps chromium
@@ -37,6 +37,7 @@ jobs:
           for script in *.sh ops/*.sh tests/*.sh; do bash -n "$script"; done
           php tests/totp.php
           php tests/vf_hash.php
+          /usr/bin/python3 tests/vf_xml_test.py
           bash tests/backup_test.sh
           python tests/smoke.py
           /usr/bin/python3 tests/pdf_test.py
