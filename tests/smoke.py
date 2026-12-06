@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Integration test: requires PHP CLI with pdo_sqlite and Python 3."""
+import urllib.error
 import datetime, http.cookiejar, os, re, socket, subprocess, tempfile, time, urllib.parse, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -70,6 +71,24 @@ with tempfile.TemporaryDirectory() as data:
             assert "Expediente ficticio" in get(admin,"clients&id=1&tab=cases")
             assert "Consulta" in get(admin,"clients&id=1&tab=appointments")
             assert "Bienvenido" in get(public,"clients&id=1&tab=contacts")
+            # Case work and closure guard.
+            assert "Expediente actualizado" in post(admin,"cases&id=1","task_add",case_id="1",staff="1",title="Revisar documentación",due=str(date),priority="Alta")
+            assert "Revisar documentación" in get(admin,"tasks")
+            assert "Complete las tareas pendientes" in post(admin,"cases","case_status",id="1",status="Cerrado")
+            assert "Expediente actualizado" in post(admin,"cases&id=1","action_add",case_id="1",staff="1",title="Revisión realizada",minutes="45")
+            assert "Revisión realizada" in get(admin,"cases&id=1")
+            assert "Expediente actualizado" in post(admin,"cases&id=1","task_toggle",case_id="1",task_id="1",done="1")
+            assert "Registro guardado" in post(admin,"cases","case_status",id="1",status="Cerrado")
+            assert "Archivo documental actualizado" in post(admin,"documents&client=1","request_add",client_id="1",case_id="1",title="Justificante ficticio",due=str(date))
+            assert "Justificante ficticio" in get(admin,"documents&client=1")
+            assert "Archivo documental actualizado" in post(admin,"documents&client=1","request_status",client_id="1",request_id="1",status="Recibido")
+            assert "Recibido" in get(admin,"documents&client=1")
+            assert "Bienvenido" in get(public,"documents&client=1")
+            try:
+                get(public,"download&version=1")
+                raise AssertionError("Private download accessible")
+            except urllib.error.HTTPError as error:
+                assert error.code==403
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
