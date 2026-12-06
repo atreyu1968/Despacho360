@@ -335,12 +335,27 @@ with tempfile.TemporaryDirectory() as data:
                 db.execute("UPDATE document_versions SET content=? WHERE id=1",(b"corrupted",))
             try:
                 assert ctx.request.get(url+"?p=download&version=1").status==409
-                # A new authenticated customer context is needed after later session changes.
-                page.goto(url+"?p=portal-admin&client=1")
+                assert cp.context.request.get(url+"?p=portal-download&version=1").status==409
             finally:
                 with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
                     db.execute("UPDATE document_versions SET content=? WHERE id=1",(original,))
             assert ctx.request.get(url+"?p=download&version=1").body()==original
+            assert cp.context.request.get(url+"?p=portal-download&version=1").body()==original
+            # Third role has its own real screenshot and permission checks.
+            submit("staff","staff",dict(name="Dirección Demo",department="Dirección"))
+            submit("staff&id=3","team_account",dict(email="direccion@example.invalid",password="DemoStaff123!",role="Dirección",enabled=True))
+            dp=browser.new_context(viewport={"width":1440,"height":1000},locale="es-ES").new_page()
+            dp.goto(url+"?p=team")
+            dp.locator('[name="email"]').fill("direccion@example.invalid")
+            dp.locator('[name="password"]').fill("DemoStaff123!")
+            dp.locator("button").click()
+            dp.wait_for_load_state("networkidle")
+            assert "Actividad por departamento" in dp.locator("body").inner_text()
+            assert "Seguimiento económico interno" in dp.locator("body").inner_text()
+            assert "Comercial Atlántico" not in dp.locator("body").inner_text()
+            assert dp.context.request.get(url+"?p=download&version=1").status==403
+            assert dp.context.request.get(url+"?p=export-xlsx&kind=clients").status==403
+            capture("73-personal-direccion",dp)
             browser.close()
     finally:
         server.terminate()
