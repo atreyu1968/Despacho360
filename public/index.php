@@ -14,7 +14,16 @@ $hash=getenv('DESPACHO_ADMIN_HASH');
 if (!$hash && getenv('DESPACHO_ADMIN_HASH_FILE')) {$hash=trim((string)@file_get_contents(getenv('DESPACHO_ADMIN_HASH_FILE')));}
 $dir=getenv('DESPACHO_DATA_DIR') ?: dirname(__DIR__).'/data';
 if (!$hash || !is_dir($dir) || !is_writable($dir)) {http_response_code(503); exit('Instalación pendiente: configure la contraseña y el directorio de datos.');}
-if(PHP_SAPI!=='cli'&&is_file($dir.'/maintenance.flag')){http_response_code(503);header('Retry-After: 120');exit('Mantenimiento del despacho. Inténtelo más tarde.');}
+if(is_file($dir.'/maintenance.flag')){
+ if(PHP_SAPI==='cli'&&($argv[1]??'')==='mail-worker')exit;
+ if(PHP_SAPI!=='cli'){http_response_code(503);header('Retry-After: 120');exit('Mantenimiento del despacho. Inténtelo más tarde.');}
+}
+function session_epoch():string{global $dir;$path=$dir.'/session.epoch';return is_file($path)?trim((string)file_get_contents($path)):'';}
+if(PHP_SAPI!=='cli'){
+ $epoch=session_epoch();
+ if(!hash_equals($epoch,(string)($_SESSION['epoch']??''))){$_SESSION=[];session_regenerate_id(true);}
+ $_SESSION['epoch']=$epoch;
+}
 $db=new PDO('sqlite:'.$dir.'/despacho.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
 $db->exec("CREATE TABLE IF NOT EXISTS clients(id INTEGER PRIMARY KEY,name TEXT NOT NULL,email TEXT,phone TEXT,tax_id TEXT);
@@ -90,7 +99,7 @@ if(PHP_SAPI==='cli'){
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 $admin=($_SESSION['admin']??false)===true;
 if($admin&&(time()-(int)($_SESSION['admin_since']??0)>28800||time()-(int)($_SESSION['admin_last']??0)>1800)){
- $_SESSION=[];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;
+ $_SESSION=['epoch'=>session_epoch()];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;
 }
 if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
@@ -111,7 +120,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='login'){
    throttle('login',10,900);
    if(!password_verify(req('password',1024),$hash))throw new RuntimeException('Credenciales incorrectas.');
-   session_regenerate_id(true);$_SESSION=[];$_SESSION['admin']=true;$_SESSION['admin_since']=time();$_SESSION['admin_last']=time();$_SESSION['csrf']=bin2hex(random_bytes(32));audit('login');redirect('home');
+   session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['admin']=true;$_SESSION['admin_since']=time();$_SESSION['admin_last']=time();$_SESSION['csrf']=bin2hex(random_bytes(32));audit('login');redirect('home');
   }
   if($action==='team_login')team_login();
   if($action==='team_logout'&&$teamActor)team_logout();
