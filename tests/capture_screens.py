@@ -303,6 +303,11 @@ with tempfile.TemporaryDirectory() as data:
             capture("63-verifactu-laboratorio")
             page.locator("summary").filter(has_text="Campos de entrada y resultado").first.click()
             capture("64-verifactu-huella")
+            page.goto(url+"?p=vf-technical")
+            assert "Descargar lote XML de prueba" in page.locator("body").inner_text()
+            capture("65-verifactu-lote-xml")
+            response=ctx.request.get(url+"?p=vf-fixture-xml")
+            assert response.ok and b"SIM-XML-000001" in response.body() and b"RegistroAnulacion" in response.body()
             browser.close()
     finally:
         server.terminate()
