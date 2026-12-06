@@ -331,6 +331,25 @@ with tempfile.TemporaryDirectory() as data:
                 assert payload["data"]["gross"]==21400 and payload["data"]["payable"]==18400
                 assert db.execute("SELECT next_number FROM fiscal_test_series").fetchone()[0]==2
                 assert db.execute("SELECT status FROM finance_docs WHERE id=2").fetchone()[0]=="Registrado"
+            # Rectification by differences: original base 200, IGIC 14, retention 30.
+            assert "Ajuste de simulación registrado" in post(admin,"fiscal-adjust","fiscal_adjust",original_id="1",kind="Diferencias",reason="Reducción ficticia",base="-50",retention="-7,50",confirm="yes")
+            assert "AJ-SIM-000001" in get(admin,"fiscal-adjust")
+            assert "ya tiene un ajuste" in post(admin,"fiscal-adjust","fiscal_adjust",original_id="1",kind="Anulación de registro",reason="Duplicado",confirm="yes")
+            assert "Acceso restringido" in post(public,"booking","fiscal_adjust",original_id="1",kind="Anulación de registro",reason="No autorizado",confirm="yes")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                p=json.loads(db.execute("SELECT payload FROM fiscal_test_adjustments WHERE id=1").fetchone()[0])
+                assert p["values"]["corrected"]["base"]==15000
+                assert p["values"]["corrected"]["tax"]==1050
+                assert p["values"]["corrected"]["retention"]==2250
+                assert p["values"]["corrected"]["payable"]==13800
+                assert p["values"]["difference"]["payable"]==-4600
+                assert db.execute("SELECT status FROM finance_docs WHERE id=2").fetchone()[0]=="Registrado"
+                assert db.execute("SELECT count(*) FROM fiscal_test_records").fetchone()[0]==1
+                try:
+                    db.execute("UPDATE fiscal_test_adjustments SET reason='changed' WHERE id=1")
+                    raise AssertionError("Adjustment was editable")
+                except sqlite3.IntegrityError:
+                    pass
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
