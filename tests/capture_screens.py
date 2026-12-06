@@ -374,6 +374,21 @@ with tempfile.TemporaryDirectory() as data:
             lookup.locator(".lookup-search").click()
             lookup.locator('[role="status"]').filter(has_text="Página 1").wait_for()
             capture("74-selector-clientes")
+            for context in [public.context,cp.context,dp.context]:
+                assert context.request.get(url+"?p=lookup&kind=clients").status==403
+            assert ep.context.request.get(url+"?p=lookup&kind=clients").status==200
+            assert ep.context.request.get(url+"?p=lookup&kind=cases").status==403
+            page.goto(url+"?p=finance")
+            new=page.locator("form").filter(has=page.locator('input[name="action"][value="finance_new"]'))
+            scoped=new.locator('.lookup[data-kind="client-cases"]')
+            new.locator('select[name="client_id"]').select_option("1")
+            scoped.locator('[role="status"]').filter(has_text="Página 1").wait_for()
+            scoped.locator('select').select_option("1")
+            capture("75-selector-expedientes-cliente")
+            new.locator('select[name="client_id"]').select_option("2")
+            scoped.locator('[role="status"]').filter(has_text=re.compile("Página 1|No se encontraron")).wait_for()
+            assert scoped.locator('select').input_value()==""
+            assert scoped.locator('option[value="1"]').count()==0
             browser.close()
     finally:
         server.terminate()
