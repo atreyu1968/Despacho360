@@ -29,3 +29,11 @@ Para avanzar a una prueba real será preciso verificar las direcciones del WSDL 
 La futura configuración de certificados debe gestionarse en el servidor, fuera de la raíz web y del repositorio, con permisos mínimos, verificación TLS y política de rotación. No compartir certificados o contraseñas en chats, GitHub ni registros. No se ha implementado el almacenamiento ni el uso del certificado en esta versión. Los destinos de producción deben permanecer bloqueados durante las pruebas.
 
 Quedan pendientes el cliente de red, el esquema de respuesta, pruebas externas con credenciales autorizadas, gestión de subsanaciones, conciliación de duplicados, control de flujo completo, integración con registros reales, QR y declaración responsable. La conformidad XSD de los registros de prueba de v0.23.0 no supone autorización de emisión.
+
+## Validación adicional de respuestas frente al XSD
+
+El flujo de validación descarga además RespuestaSuministro.xsd desde el mismo origen público de los esquemas de suministro, conserva su SHA-256 y valida fuera de línea cuatro respuestas sintéticas. La [documentación oficial de esquemas](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica/esquemas.html) remite al portal de desarrolladores con acceso por certificado; el origen público alternativo ya utilizado por CI permitió obtener el archivo en la ejecución 47710250633.
+
+El primer ensayo validó aceptación total, parcial y rechazo, y rechazó un estado de envío inválido. Detectó que los campos IdPeticionRegistroDuplicado y EstadoRegistroDuplicado debían pertenecer al espacio de nombres SuministroInformacion.xsd. Se corrigen tanto la respuesta sintética como el lector. Nueva ejecución 47710346592; su conclusión debe verificarse.
+
+Se valida el elemento de respuesta dentro del cuerpo SOAP, no la autenticación, el transporte TLS ni las reglas de negocio reales. Los errores sintéticos no son códigos oficiales para cada supuesto. No se realiza ninguna remisión ni se carga certificado.
