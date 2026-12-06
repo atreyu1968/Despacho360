@@ -64,6 +64,7 @@ function portal_upload_admin(string $action):never{
   if($action==='portal_upload_accept'){
    if($r['request_status']!=='Pendiente')throw new RuntimeException('La solicitud documental ya no está pendiente.');
    if(val('checked')!=='yes')throw new RuntimeException('Confirme la revisión externa del archivo.');
+   document_verify($r);
    scan_content($r['content']);
    q('INSERT INTO documents(client_id,case_id,title,category,created) VALUES(?,?,?,?,?)',[$r['client_id'],$r['case_id'],$r['title'],'Otro',date('c')]);
    $doc=(int)$db->lastInsertId();
@@ -82,6 +83,7 @@ function portal_upload_download(bool $admin):never{
  if(!$admin){http_response_code(403);exit('Acceso restringido.');}
  $id=crm_id();$r=q("SELECT * FROM portal_uploads WHERE id=? AND status='Pendiente de revisión'",[$id])->fetch();
  if(!$r||$r['content']===null){http_response_code(404);exit('Archivo inexistente.');}
+ document_verify_download($r);
  audit('portal_upload_download','portal_uploads',$id);
  header('Content-Type: application/octet-stream');header('Content-Length: '.$r['bytes']);header('Content-Disposition: attachment; filename="'.$r['filename'].'"');header("Content-Security-Policy: sandbox; default-src 'none'");echo $r['content'];exit;
 }
