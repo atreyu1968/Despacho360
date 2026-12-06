@@ -95,7 +95,7 @@ function render_finance_detail(int $id):void{
  try{$r=finance_doc($id);}catch(RuntimeException $ex){echo '<section>Documento no encontrado.</section>';return;}
  $t=finance_totals($id);$hidden=finance_hidden($id);
  echo '<p><a href="?p=finance">← Gestión económica</a></p><section class="crm-hero"><div class="crm-avatar">€</div><div><span class="eyebrow">'.e(finance_code($r).' · '.$r['status']).'</span><h1>'.e($r['kind']).'</h1><p>'.e($r['customer_name'].' · '.$r['created']).'</p></div><a class="button" href="?p=finance-print&amp;id='.e($id).'" target="_blank" rel="noopener">Vista imprimible</a></section>';
- if($r['kind']==='Borrador de factura')echo '<div class="message error">DOCUMENTO INTERNO · NO VÁLIDO COMO FACTURA FISCAL</div>';
+ if($r['kind']==='Borrador de factura')echo '<div class="message fiscal-warning">DOCUMENTO INTERNO · NO VÁLIDO COMO FACTURA FISCAL</div>';
  echo '<section><h2>Conceptos</h2><div class="table"><table><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio unit.</th><th>Base</th><th>Impuesto</th><th>Retención</th><th>Total</th><th></th></tr></thead><tbody>';
  foreach(rows('SELECT * FROM finance_lines WHERE doc_id=? ORDER BY id',[$id]) as $l){
   echo '<tr><td>'.e($l['description']).'</td><td>'.e($l['quantity']).'</td><td>'.e(finance_money($l['unit_cents'])).'</td><td>'.e(finance_money($l['base_cents'])).'</td><td>'.e($l['tax_kind'].' '.number_format($l['tax_bp']/100,2,',','.').'% · '.finance_money($l['tax_cents'])).'</td><td>'.e(finance_money($l['withholding_cents'])).'</td><td>'.e(finance_money($l['base_cents']+$l['tax_cents']-$l['withholding_cents'])).'</td><td>';
