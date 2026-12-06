@@ -266,6 +266,8 @@ with tempfile.TemporaryDirectory() as data:
             capture("49-reprogramacion-administrativa")
             page.goto(url+"?p=security")
             capture("50-seguridad")
+            page.goto(url+"?p=reports")
+            capture("51-exportacion-informes")
             browser.close()
     finally:
         server.terminate()
