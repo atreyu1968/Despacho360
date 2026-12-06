@@ -299,6 +299,10 @@ with tempfile.TemporaryDirectory() as data:
             capture("61-registro-simulacion")
             submit("fiscal-adjust","fiscal_adjust",dict(original_id="1",kind="Diferencias",reason="Reducción de honorarios ficticia",base="-50",retention="-7,50",confirm=True))
             capture("62-rectificaciones-simuladas")
+            page.goto(url+"?p=vf-technical")
+            capture("63-verifactu-laboratorio")
+            page.locator("summary").filter(has_text="Campos de entrada y resultado").first.click()
+            capture("64-verifactu-huella")
             browser.close()
     finally:
         server.terminate()
