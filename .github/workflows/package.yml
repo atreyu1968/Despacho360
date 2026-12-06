@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           name="Despacho360-piloto-${GITHUB_SHA:0:12}.zip"
-          git archive --format=zip --prefix=Despacho360/ --output="dist/$name" "$GITHUB_SHA" README.md public ops docs tests install.sh update.sh backup.sh restore.sh enable-mail.sh enable-backup.sh enable-antivirus.sh enable-pdf.sh enable-xlsx.sh reset-mfa.sh check-vf-certificate.sh .github/workflows
+          git archive --format=zip --prefix=Despacho360/ --output="dist/$name" "$GITHUB_SHA" README.md public ops docs tests install.sh update.sh backup.sh restore.sh enable-mail.sh enable-backup.sh enable-antivirus.sh enable-pdf.sh enable-xlsx.sh reset-mfa.sh check-vf-certificate.sh configure-tunnel.sh .github/workflows
           python3 - "$name" <<'PY'
           import sys, zipfile
           from pathlib import PurePosixPath
