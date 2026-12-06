@@ -44,7 +44,7 @@ function selfservice_action(string $action,int $client):never{
    if(!$r||(!empty($r['due'])&&$r['due']<date('Y-m-d')))throw new RuntimeException('Presupuesto no disponible o caducado.');
    $decision=choice('decision',['Aceptado','Rechazado']);
    if(val('confirm')!=='yes')throw new RuntimeException('Confirme expresamente su decisión.');
-   $t=finance_totals($id);$snapshot=json_encode([$r,rows('SELECT * FROM finance_lines WHERE doc_id=? ORDER BY id',[$id]),$t],JSON_THROW_ON_ERROR);
+   $t=finance_validate_document($id);$snapshot=json_encode([$r,rows('SELECT * FROM finance_lines WHERE doc_id=? ORDER BY id',[$id]),$t],JSON_THROW_ON_ERROR);
    q('INSERT INTO portal_quote_decisions VALUES(?,?,?,?,?,?)',[$id,$client,$decision,date('c'),$t['total'],hash('sha256',$snapshot)]);
    q('UPDATE finance_docs SET status=? WHERE id=? AND client_id=?',[$decision,$id,$client]);audit($action,'finance_docs',$id);
   }elseif($action==='portal_upload'){
