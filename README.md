@@ -63,3 +63,34 @@ La prueba de integración se proporciona para ejecución local; su presencia no 
 ## Próximos hitos
 
 Calendario visual semanal/mensual, horarios y disponibilidad por profesional, edición y búsqueda, permisos, expediente documental, notificaciones Resend y portal privado. Facturación e IGIC sujetos a verificación normativa.
+
+## Galería de pantallas reales
+
+Las capturas de esta galería se generan automáticamente con Chromium y Playwright, utilizando exclusivamente datos ficticios y una base de datos temporal. Se actualizan al modificar la interfaz y también se pueden regenerar desde [GitHub Actions](../../actions/workflows/capturas.yml).
+
+| Pantalla | Captura |
+| --- | --- |
+| Acceso | [Ver PNG](docs/capturas/01-acceso.png) |
+| Panel de control | [Ver PNG](docs/capturas/02-panel.png) |
+| Clientes | [Ver PNG](docs/capturas/03-clientes.png) |
+| Profesionales | [Ver PNG](docs/capturas/04-profesionales.png) |
+| Servicios | [Ver PNG](docs/capturas/05-servicios.png) |
+| Agenda | [Ver PNG](docs/capturas/06-agenda.png) |
+| Expedientes | [Ver PNG](docs/capturas/07-expedientes.png) |
+| Auditoría | [Ver PNG](docs/capturas/08-auditoria.png) |
+| Reserva pública | [Ver PNG](docs/capturas/09-reserva-publica.png) |
+| Reserva móvil | [Ver PNG](docs/capturas/10-reserva-movil.png) |
+
+**Nota:** los PNG aparecerán después de la primera ejecución correcta del flujo de trabajo. Hasta entonces los enlaces de la galería pueden no estar disponibles.
+
+### Regeneración local
+
+Con PHP CLI, PDO SQLite y Python:
+
+```bash
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 tests/capture_screens.py
+```
+
+Cada nueva pantalla o modificación sustancial de la interfaz deberá acompañarse de una captura real actualizada en `docs/capturas/`. No utilizar datos personales reales, credenciales ni montajes gráficos como evidencia de funcionamiento.
