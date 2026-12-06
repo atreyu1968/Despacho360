@@ -57,5 +57,5 @@ function render_vf_technical():void{
   table(['Campo','Valor'],array_map(fn($k,$v)=>[$k,$v],array_keys($r['fields']),array_values($r['fields'])));
   echo '<p>Calculada: <code style="overflow-wrap:anywhere">'.e($actual).'</code></p><p>Esperada: <code style="overflow-wrap:anywhere">'.e($r['expected']).'</code></p></details></article>';
  }
- echo '<a class="button" href="?p=vf-test-xml">Descargar XML local de pruebas</a><p class="muted">XML de diagnóstico con espacio de nombres propio, no un registro oficial ni un fichero validado por XSD AEAT. No contiene conectores de envío. La cadena experimental de simulaciones anterior permanece separada.</p></section>';
+ echo '<a class="button" href="?p=vf-test-xml">Descargar XML local de pruebas</a><p class="muted">XML de diagnóstico con espacio de nombres propio, no un registro oficial ni un fichero validado por XSD AEAT. No contiene conectores de envío. La cadena experimental de simulaciones anterior permanece separada.</p></section><section><h2>Registros XML de ejemplo</h2><p>Dos altas F1 y una anulación con datos de prueba, IGIC y huellas encadenadas. No utiliza datos de clientes. La validación XSD se realiza por separado y no acredita aceptación fiscal.</p><a class="button" href="?p=vf-fixture-xml">Descargar lote XML de prueba — NO REMITIR</a></section>';
 }
