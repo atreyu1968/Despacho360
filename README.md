@@ -1,4 +1,4 @@
-# Despacho360 · v0.21.0 piloto
+# Despacho360 · v0.22.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -454,3 +454,14 @@ Las nuevas comprobaciones de simulación quedan pendientes del resultado de CI. 
 - [Rectificación simulada](docs/capturas/62-rectificaciones-simuladas.png)
 
 La ejecución 47702245557 de la v0.20.0 concluyó satisfactoriamente, incluida la corrección XLSX. Las pruebas nuevas de rectificación y las capturas quedan pendientes de CI. No se ha implementado la facturación fiscal ni autorizado el uso con datos reales.
+
+## Laboratorio técnico VERI*FACTU v0.22.0
+
+- Cálculo SHA-256 de alta y anulación conforme al orden de campos, codificación UTF-8 y salida hexadecimal en mayúsculas de la especificación AEAT 0.1.2 de 27/08/2024.
+- Tres vectores oficiales de referencia y pruebas de espacios periféricos y modificación de importes. La cadena JSON experimental de versiones anteriores permanece independiente.
+- Pantalla de diagnóstico y descarga XML de pruebas con espacio de nombres propio, **no remitible a la AEAT**.
+- Validador XSD local con python3-lxml y un conjunto de esquemas de confianza previamente descargado; bloquea dependencias remotas. No se han recuperado los XSD oficiales en esta sesión y no se afirma haber validado registros contra ellos.
+- [Documentación técnica, fuentes y procedimiento](docs/verifactu-laboratorio-tecnico.md).
+- [Laboratorio técnico](docs/capturas/63-verifactu-laboratorio.png) y [detalle de huella](docs/capturas/64-verifactu-huella.png), pendientes de CI.
+
+La ejecución 47702780269 de v0.21.0 concluyó satisfactoriamente. La v0.22.0 sigue pendiente de confirmación de CI. No se emiten facturas fiscales, no se genera XML oficial completo ni se transmiten datos. No hay certificación de cumplimiento.
