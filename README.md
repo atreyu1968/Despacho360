@@ -1,4 +1,4 @@
-# Despacho360 · v0.9.0 piloto
+# Despacho360 · v0.10.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -245,3 +245,19 @@ Las nuevas capturas se publican tras superar CI.
 - [Área de recepción](docs/capturas/32-personal-recepcion.png)
 
 Las capturas nuevas quedan condicionadas al resultado de CI. Se utilizan exclusivamente imágenes y datos ficticios.
+
+## Autoservicio del cliente v0.10.0
+
+- Cancelación de citas propias futuras con confirmación expresa; reprogramación atómica: conserva la cita original si la nueva franja no está disponible. Si el cambio se realiza, cancela la anterior y crea una nueva solicitud pendiente de confirmación con el mismo profesional y servicio. Las notificaciones se incorporan a la cola Resend si está activada.
+- Entrega de archivos PDF/PNG/JPEG de hasta 5 MB vinculados a una solicitud documental propia pendiente. Se reciben en una cola privada, con revisión administrativa antes de su incorporación al archivo. El rechazo exige motivo. La aceptación marca la solicitud como recibida. No se comparten automáticamente los documentos aceptados.
+- Cuarentena lógica, descarga forzada de archivos pendientes y revisión externa obligatoria antes de incorporarlos. **No hay antivirus ni sanitización de PDF integrada; no equivale a una cuarentena de seguridad completa.** Solo usar datos de prueba hasta implantar controles de producción.
+- Aceptación o rechazo de presupuestos propios presentados y vigentes, con confirmación explícita, registro de fecha, importe y hash del contenido. No es firma electrónica cualificada ni certificación de identidad.
+- [Diseño de despliegue multiempresa](docs/arquitectura-multiempresa.md): instancias aisladas por despacho; no se ha implementado el aprovisionamiento ni verificado el aislamiento entre instalaciones.
+
+### Capturas
+- [Cambio de cita](docs/capturas/33-portal-cambio-cita.png)
+- [Entrega documental](docs/capturas/34-portal-entrega-documental.png)
+- [Revisión documental](docs/capturas/35-revision-documental.png)
+- [Aceptación de presupuesto](docs/capturas/36-portal-aceptacion-presupuesto.png)
+
+Las nuevas capturas y pruebas requieren ejecución satisfactoria de CI.
