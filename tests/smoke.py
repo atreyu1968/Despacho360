@@ -208,6 +208,22 @@ with tempfile.TemporaryDirectory() as data:
             assert "Clave retirada" in post(admin,"assistant","ai_remove_key")
             assert "Bienvenido" in get(customer,"assistant")
             assert "Acceso restringido" in post(customer,"portal","ai_config",model="gpt-4.1-mini",max_tokens="1600")
+            # Maintenance and global session revocation.
+            Path(data,"maintenance.flag").touch()
+            try:
+                get(public,"booking")
+                raise AssertionError("Maintenance not enforced")
+            except urllib.error.HTTPError as ex:
+                assert ex.code==503
+            Path(data,"maintenance.flag").unlink()
+            assert "Actividad del despacho" in get(admin,"home")
+            Path(data,"session.epoch").write_text("test-epoch-change")
+            assert "Bienvenido" in get(admin,"home")
+            assert "Correo de acceso" in get(customer,"portal")
+            assert "Correo de acceso" in get(reception,"team")
+            assert "Actividad del despacho" in post(admin,"home","login",password="Pilot-test-1234")
+            assert "Actividad del despacho" in get(admin,"home")
+            assert "OK: esquema" in subprocess.check_output(["php",str(ROOT/"public/index.php"),"health-check"],env=env,text=True)
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
