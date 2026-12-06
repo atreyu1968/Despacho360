@@ -35,6 +35,7 @@ jobs:
         run: |
           find public -name '*.php' -print0 | xargs -0 -n1 php -l
           for script in *.sh ops/*.sh tests/*.sh; do bash -n "$script"; done
+          php tests/totp.php
           bash tests/backup_test.sh
           python tests/smoke.py
       - name: Capturar pantallas reales
