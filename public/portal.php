@@ -62,7 +62,8 @@ function portal_download(int $client):never{
 }
 function portal_password(int $client):never{
  if(!$client)throw new RuntimeException('Acceso restringido.');
- $old=req('current',1024);$new=req('password',72);
+ throttle('portal-password-'.$client,10,900);
+ $old=req('current',72);$new=req('password',72);
  if(strlen($new)<12||$new!==req('repeat',72))throw new RuntimeException('Las contraseñas deben coincidir y tener entre 12 y 72 bytes.');
  global $db;$db->exec('BEGIN IMMEDIATE');
  try{
@@ -97,7 +98,7 @@ function render_portal(int $client):void{
  if($tab==='summary'){
   echo '<div class="metrics">';
   foreach(['Citas confirmadas'=>["SELECT count(*) FROM appointments WHERE client_id=? AND status='Confirmada' AND starts>=?",[$client,date('Y-m-d H:i')]],'Expedientes abiertos'=>["SELECT count(*) FROM cases WHERE client_id=? AND status<>'Cerrado'",[$client]],'Documentos compartidos'=>['SELECT count(*) FROM portal_shares s JOIN document_versions v ON v.id=s.version_id JOIN documents d ON d.id=v.document_id WHERE d.client_id=?',[$client]],'Documentación pendiente'=>["SELECT count(*) FROM document_requests WHERE client_id=? AND status='Pendiente'",[$client]]] as $label=>[$sql,$params])echo '<article><small>'.e($label).'</small><strong>'.e(q($sql,$params)->fetchColumn()).'</strong></article>';
-  echo '</div><section><h2>Atención al cliente</h2><a class="button" href="?p=booking">Solicitar una cita</a><p class="muted">Las solicitudes nuevas se vinculan al cliente al ser revisadas por el despacho. Contacte con él para cambiar una cita.</p></section>';
+  echo '</div><section><h2>Atención al cliente</h2><a class="button" href="?p=booking">Solicitar una cita</a><p class="muted">Las solicitudes realizadas con su cuenta quedan vinculadas a su ficha y pendientes de confirmación. Contacte con él para cambiar una cita.</p></section>';
  }elseif($tab==='appointments'){
   echo '<section><h2>Mis citas</h2>';table(['Fecha','Servicio','Modalidad','Estado'],rows('SELECT a.starts,s.name,a.mode,a.status FROM appointments a JOIN services s ON s.id=a.service_id WHERE a.client_id=? ORDER BY a.starts DESC',[$client]));echo '</section>';
  }elseif($tab==='cases'){
