@@ -64,6 +64,7 @@ function portal_upload_admin(string $action):never{
   if($action==='portal_upload_accept'){
    if($r['request_status']!=='Pendiente')throw new RuntimeException('La solicitud documental ya no está pendiente.');
    if(val('checked')!=='yes')throw new RuntimeException('Confirme la revisión externa del archivo.');
+   scan_content($r['content']);
    q('INSERT INTO documents(client_id,case_id,title,category,created) VALUES(?,?,?,?,?)',[$r['client_id'],$r['case_id'],$r['title'],'Otro',date('c')]);
    $doc=(int)$db->lastInsertId();
    q('INSERT INTO document_versions(document_id,version,filename,mime,bytes,sha256,content,created) SELECT ?,1,filename,mime,bytes,sha256,content,? FROM portal_uploads WHERE id=?',[$doc,date('c'),$id]);
