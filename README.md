@@ -1,8 +1,8 @@
-# Despacho360 · v0.28.0 piloto
+# Despacho360 · 1.0.0-rc.1 (piloto)
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
-## Funciones disponibles (v0.28.0)
+## Funciones disponibles (1.0.0-rc.1)
 
 - CRM: fichas de clientes, contactos, interacciones, expedientes y archivo documental con versiones.
 - Agenda gráfica diaria, semanal y mensual, disponibilidad individual, bloqueos, reservas públicas y reprogramación.
@@ -535,4 +535,13 @@ La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 qu
 - Ensayo ClamAV separado con firma local de un marcador de texto inofensivo, aceptación de archivo limpio y bloqueo ante fallo de análisis. No emplea malware ni demuestra actualización de firmas oficiales. Su resultado debe verificarse en Actions.
 - La ejecución acumulada 47705788553 de v0.27.0 superó las pruebas, incluida la comprobación de integridad documental.
 - Las pruebas reales de Resend, OpenAI, Cloudflare y AEAT requieren autorización/configuración externa. La aplicación sigue siendo un piloto para datos ficticios y no emite facturas fiscales.
+
+
+## Primera candidatura a estable del núcleo de gestión — 1.0.0-rc.1
+
+- Sin ampliación de módulos: se refuerza el procesamiento de respuestas de Resend y OpenAI, con pruebas locales de respuestas válidas, erróneas, incompletas y excesivas.
+- ClamAV: ejecución 47706311954 satisfactoria con motor real y firma local de marcador inofensivo; quedan pendientes firmas oficiales y configuración en el servidor definitivo.
+- [Protocolo de aceptación del piloto](docs/protocolo-aceptacion-piloto.md): 19 casos funcionales, siete comprobaciones del entorno concreto y condiciones de exclusión de producción.
+- Pruebas generales del candidato y generación del paquete: consultar GitHub Actions. No se publica como 1.0 estable de producción. Mantener el entorno privado y usar exclusivamente datos ficticios.
+- Resend/OpenAI requieren pruebas externas autorizadas. Cloudflare requiere comprobación en Proxmox; la prueba automatizada de cabeceras no se incorporó. Facturación real y remisión AEAT bloqueadas; no se ha emitido declaración responsable. La revisión de seguridad independiente sigue pendiente.
 
