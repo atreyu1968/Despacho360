@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'public/**'
-      - 'tests/capture_screens.py'
+      - 'tests/**'
       - '.github/workflows/capturas.yml'
 permissions:
   contents: write
@@ -31,8 +31,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verificar sintaxis e integración
         run: |
-          php -l public/index.php
-          php -l public/calendar.php
+          find public -name '*.php' -print0 | xargs -0 -n1 php -l
           python tests/smoke.py
       - name: Capturar pantallas reales
         run: python tests/capture_screens.py
