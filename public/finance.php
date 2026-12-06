@@ -80,12 +80,15 @@ function render_finance():void{
  $client=filter_var($_GET['client']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:0;
  $case=filter_var($_GET['case']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:null;
  echo '<h1>Gestión económica</h1><p class="muted">Entorno piloto · Los borradores de factura no son facturas fiscales. Tipos y retenciones introducidos por el usuario.</p>';
- $total=0;$paid=0;$quotes=0;
- $docs=rows('SELECT * FROM finance_docs'.($client?' WHERE client_id=?':'').' ORDER BY id DESC',$client?[$client]:[]);
- foreach($docs as $r){$t=finance_totals((int)$r['id']);if($r['kind']==='Borrador de factura'&&$r['status']==='Registrado'){$total+=$t['total'];$paid+=$t['paid'];}if($r['kind']==='Presupuesto'&&$r['status']==='Aceptado')$quotes+=$t['total'];}
+ $args=$client?[$client]:[];$where=$client?' AND d.client_id=?':'';
+ $total=(int)q("SELECT coalesce(sum(l.base_cents+l.tax_cents-l.withholding_cents),0) FROM finance_lines l JOIN finance_docs d ON d.id=l.doc_id WHERE d.kind='Borrador de factura' AND d.status='Registrado'".$where,$args)->fetchColumn();
+ $paid=(int)q("SELECT coalesce(sum(p.amount_cents),0) FROM finance_payments p JOIN finance_docs d ON d.id=p.doc_id WHERE d.kind='Borrador de factura' AND d.status='Registrado'".$where,$args)->fetchColumn();
+ $quotes=(int)q("SELECT coalesce(sum(l.base_cents+l.tax_cents-l.withholding_cents),0) FROM finance_lines l JOIN finance_docs d ON d.id=l.doc_id WHERE d.kind='Presupuesto' AND d.status='Aceptado'".$where,$args)->fetchColumn();
+ $count=(int)q('SELECT count(*) FROM finance_docs d WHERE 1=1'.$where,$args)->fetchColumn();[$page,$last,$offset]=bounded_page($count);
+ $docs=rows('SELECT d.* FROM finance_docs d WHERE 1=1'.$where.' ORDER BY d.id DESC LIMIT 50 OFFSET '.$offset,$args);
  echo '<div class="metrics">';foreach(['Presupuestos aceptados'=>$quotes,'Importe registrado'=>$total,'Cobros registrados'=>$paid,'Pendiente de cobro'=>$total-$paid] as $label=>$value)echo '<article><small>'.e($label).'</small><strong>'.e(finance_money($value)).'</strong></article>';echo '</div><section><h2>Nuevo documento</h2>'.form('finance_new').lookup_field('client_id','Cliente','clients',(int)$client);
  echo work_case_options((int)$client,$case);
- echo selectField('kind','Tipo',enums(['Presupuesto','Borrador de factura'])).field('due','Validez / vencimiento','date',false).'<button>Crear documento</button></form></section><section><h2>Documentos económicos</h2><form method="get"><input type="hidden" name="p" value="finance">'.lookup_field('client','Cliente','clients',(int)$client,false,0,'Todos').'<button>Filtrar</button></form><div class="table"><table><thead><tr><th>Referencia</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th>Total</th><th>Cobrado</th><th>Pendiente</th></tr></thead><tbody>';
+ echo selectField('kind','Tipo',enums(['Presupuesto','Borrador de factura'])).field('due','Validez / vencimiento','date',false).'<button>Crear documento</button></form></section><section><h2>Documentos económicos</h2><form method="get"><input type="hidden" name="p" value="finance">'.lookup_field('client','Cliente','clients',(int)$client,false,0,'Todos').'<button>Filtrar</button></form>';page_navigation($count,$page,$last,['p'=>'finance','client'=>$client]);echo '<div class="table"><table><thead><tr><th>Referencia</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th>Total</th><th>Cobrado</th><th>Pendiente</th></tr></thead><tbody>';
  foreach($docs as $r){$t=finance_totals((int)$r['id']);$receivable=$r['kind']==='Borrador de factura'&&$r['status']==='Registrado';echo '<tr><td><a href="?p=finance&amp;id='.e($r['id']).'">'.e(finance_code($r)).'</a></td><td>'.e($r['customer_name']).'</td><td>'.e($r['kind']).'</td><td>'.e($r['status']).'</td><td>'.e(finance_money($t['total'])).'</td><td>'.e($receivable?finance_money($t['paid']):'—').'</td><td>'.e($receivable?finance_money($t['pending']):'—').'</td></tr>';}
  echo '</tbody></table></div></section>';
 }
