@@ -25,3 +25,5 @@ th{background:#e8ebee;color:#4b5964;text-transform:uppercase;font-size:11px}th,t
 .overdue{color:#a12727;font-weight:700}.metric-date{font-size:20px!important}.record details form{margin-top:8px}input[type=file]{padding:6px;max-width:100%}
 
 .fiscal-warning{background:#fff2d6;color:#81560c;border-color:#e5ad39}.public .crm-tabs{margin-top:12px}.public .crm-hero form{margin-left:auto}.public .metrics{margin-bottom:20px}
+
+.staff-photo{width:72px;height:72px;object-fit:cover;border:1px solid #d7dde2;border-radius:4px;flex-shrink:0}
