@@ -30,10 +30,13 @@ pm.process_idle_timeout = 10s
 env[DESPACHO_DATA_DIR] = /var/lib/despacho360
 env[DESPACHO_ADMIN_HASH_FILE] = /etc/despacho360/admin.hash
 php_admin_flag[display_errors] = off
+php_admin_value[upload_max_filesize] = 5M
+php_admin_value[post_max_size] = 6M
 EOF
 cat > /etc/nginx/sites-available/despacho360 <<'EOF'
 server {
     listen 8080;
+    client_max_body_size 6m;
     server_name _;
     root /opt/despacho360/public;
     index index.php;
