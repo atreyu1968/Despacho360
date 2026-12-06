@@ -1,4 +1,4 @@
-# Manual del cliente — Despacho360 v0.26.0
+# Manual del cliente — Despacho360 1.0.0-RC1
 
 ## Antes de comenzar
 
@@ -44,6 +44,6 @@ En Mis presupuestos consulte los documentos presentados, aceptados o rechazados.
 
 En Mi contraseña indique la actual y repita una nueva contraseña de al menos 12 caracteres. Si pierde las credenciales, contacte con el despacho; todavía no hay recuperación automática por correo. Cierre sesión, en especial en equipos compartidos.
 
-[Galería de capturas de demostración](capturas/) · [Ayuda integrada: /?p=help]
+[Galería de capturas de demostración](capturas/) · Ayuda integrada: `/?p=help`
 
 Este manual no autoriza el tratamiento de datos reales en el piloto. Las pantallas pueden variar con la versión o la identidad corporativa.
