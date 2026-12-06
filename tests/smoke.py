@@ -315,6 +315,22 @@ with tempfile.TemporaryDirectory() as data:
                     raise AssertionError("Private report accessible")
                 except urllib.error.HTTPError as error:
                     assert error.code==403
+            # Fiscal laboratory remains isolated from real issuance and accounting.
+            assert "Configuración o simulación registrada" in post(admin,"fiscal","fiscal_config",issuer_name="Emisor ficticio",issuer_tax="DEMO-EMISOR",issuer_address="Domicilio de prueba",territory="Canarias")
+            assert "Configuración o simulación registrada" in post(admin,"fiscal","fiscal_series",code="2026")
+            assert "EMISIÓN FISCAL BLOQUEADA" in get(admin,"fiscal&doc=2")
+            assert "Configuración o simulación registrada" in post(admin,"fiscal","fiscal_simulate",doc_id="2",series_id="1",confirm="yes")
+            assert "SIM-2026-000001" in get(admin,"fiscal")
+            assert "ya tiene una simulación" in post(admin,"fiscal","fiscal_simulate",doc_id="2",series_id="1",confirm="yes")
+            assert "Seleccione un borrador de factura" in post(admin,"fiscal","fiscal_simulate",doc_id="1",series_id="1",confirm="yes")
+            assert "Acceso restringido" in post(public,"booking","fiscal_series",code="NO")
+            import json
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                payload=json.loads(db.execute("SELECT payload FROM fiscal_test_records").fetchone()[0])
+                assert payload["mode"]=="SIMULACION_LOCAL_NO_FISCAL"
+                assert payload["data"]["gross"]==21400 and payload["data"]["payable"]==18400
+                assert db.execute("SELECT next_number FROM fiscal_test_series").fetchone()[0]==2
+                assert db.execute("SELECT status FROM finance_docs WHERE id=2").fetchone()[0]=="Registrado"
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
