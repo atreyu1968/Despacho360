@@ -91,6 +91,7 @@ require_once __DIR__.'/corrections.php';
 corrections_schema();
 require_once __DIR__.'/security.php';
 security_schema();
+require_once __DIR__.'/export.php';
 $brand=brand_info();
 if(PHP_SAPI==='cli'){
  if(($argv[1]??'')==='health-check'){
@@ -110,6 +111,7 @@ if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=in_array($page,['booking','portal','team'],true);
 $teamActor=team_identity();
+if($page==='export-csv')export_csv($admin);
 if($page==='brand-logo')brand_logo();
 if($page==='team-photo')team_photo_download($admin,$teamActor);
 $portalClient=portal_identity();
@@ -297,7 +299,7 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='staff'):?><?php render_team_admin();?>
 <?php elseif($page==='services'):?><?php render_services();?>
 <?php elseif($page==='contracts'):?><?php render_contracts();?>
-<?php elseif($page==='reports'):?><?php render_reports();?>
+<?php elseif($page==='reports'):?><?php render_reports();render_exports();?>
 <?php elseif($page==='finance'):?><?php render_finance();?>
 <?php elseif($page==='mail'):?><?php render_mail();?>
 <?php elseif($page==='documents'):?><?php render_documents();?>
