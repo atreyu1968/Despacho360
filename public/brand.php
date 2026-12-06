@@ -39,7 +39,7 @@ function render_navigation(array $nav,string $page,array $b):void{
  echo '<aside class="nav-sidebar"><a class="brand corporate-brand" href="?p=home">';
  if($b['has_logo'])echo '<img src="?p=brand-logo" alt="">';else echo '<span class="brand-mark">D360</span>';
  echo '<span class="brand-name">'.e($b['commercial_name']).'<small>ESPACIO PROFESIONAL</small></span></a><nav aria-label="Menú principal">';
- $groups=['Inicio'=>['home'],'Atención al cliente'=>['agenda','availability','clients','portal-admin'],'Trabajo profesional'=>['cases','tasks','documents','services'],'Economía'=>['finance','contracts','reports'],'Administración'=>['staff','organization','branding','mail','audit']];
+ $groups=['Inicio'=>['home'],'Atención al cliente'=>['agenda','availability','clients','portal-admin'],'Trabajo profesional'=>['cases','tasks','documents','services','assistant'],'Economía'=>['finance','contracts','reports'],'Administración'=>['staff','organization','branding','mail','audit']];
  foreach($groups as $title=>$keys){
   echo '<details class="nav-group" '.(in_array($page,$keys,true)?'open':'').'><summary>'.e($title).'</summary>';
   foreach($keys as $k)if(isset($nav[$k]))echo '<a '.($page===$k?'class="active" aria-current="page"':'').' href="?p='.e($k).'">'.e($nav[$k]).'</a>';
@@ -68,6 +68,6 @@ function render_dashboard():void{
  echo '</section></div><div class="dashboard-columns"><section><h2>Seguimiento económico</h2><p class="muted">Documentos internos registrados · no fiscales</p>';
  $total=0;$paid=0;foreach(rows("SELECT id FROM finance_docs WHERE kind='Borrador de factura' AND status='Registrado'") as $r){$t=finance_totals((int)$r['id']);$total+=$t['total'];$paid+=$t['paid'];}
  echo '<div class="dashboard-item"><span>Importes registrados</span><strong>'.e(finance_money($total)).'</strong></div><div class="dashboard-item"><span>Cobros registrados</span><strong>'.e(finance_money($paid)).'</strong></div><div class="dashboard-item"><span>Pendiente de cobro</span><strong>'.e(finance_money($total-$paid)).'</strong></div><a href="?p=finance">Abrir gestión económica →</a></section><section><h2>Accesos rápidos</h2><div class="quick-links">';
- foreach(['clients'=>'Clientes','documents'=>'Archivo documental','contracts'=>'Contratos e igualas','reports'=>'Informes','mail'=>'Comunicaciones','branding'=>'Identidad corporativa'] as $k=>$label)echo '<a href="?p='.e($k).'">'.e($label).' →</a>';
+ foreach(['clients'=>'Clientes','documents'=>'Archivo documental','contracts'=>'Contratos e igualas','reports'=>'Informes','mail'=>'Comunicaciones','assistant'=>'Asistente IA','branding'=>'Identidad corporativa'] as $k=>$label)echo '<a href="?p='.e($k).'">'.e($label).' →</a>';
  echo '</div></section></div>';
 }
