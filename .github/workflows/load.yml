@@ -1,0 +1,29 @@
+name: Carga y concurrencia del piloto
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/performance.php'
+      - 'public/calendar.php'
+      - 'public/recurring.php'
+      - 'tests/load_test.py'
+      - '.github/workflows/load.yml'
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-sqlite3
+      - name: Sembrar datos ficticios y ejecutar carga HTTP multiproceso
+        run: python3 tests/load_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: despacho360-load-metrics
+          path: load-results.json
+          if-no-files-found: warn
