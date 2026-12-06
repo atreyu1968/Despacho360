@@ -7,7 +7,10 @@ from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib.enums import TA_RIGHT, TA_CENTER
+from reportlab.lib.units import mm
+from reportlab.platypus import Image
+
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -28,6 +31,27 @@ def render(payload):
     result = io.BytesIO()
     doc=SimpleDocTemplate(result,pagesize=A4,leftMargin=40,rightMargin=40,topMargin=55,bottomMargin=48,title=str(payload["title"])[:100],author="Despacho360")
     story=[p(payload["office"],"HeadD"),p(payload["title"],"TitleD"),p(payload["warning"],"WarnD")]
+    if payload.get("demo_qr"):
+        # This renderer accepts only the fixed, non-URL laboratory QR payload.
+        expected="DESPACHO360:SIMULACION:SIM-XML-000001:NO-REMITIR"
+        if payload["demo_qr"]!=expected:
+            raise ValueError("Only the fixed demonstration QR is allowed")
+        import qrcode
+        from qrcode.constants import ERROR_CORRECT_M
+        qr=qrcode.QRCode(error_correction=ERROR_CORRECT_M,box_size=12,border=4)
+        qr.add_data(expected)
+        qr.make(fit=True)
+        raster=io.BytesIO()
+        qr.make_image(fill_color="black",back_color="white").save(raster,format="PNG")
+        raster.seek(0)
+        # 35 mm active symbol; quiet zone scales with module count.
+        size=35*mm*(qr.modules_count+8)/qr.modules_count
+        style.add(ParagraphStyle(name="QRD",fontName="D360Bold",fontSize=9,leading=12,alignment=TA_CENTER,spaceAfter=5))
+        story.insert(0,p("QR DE DEMOSTRACIÓN — NO TRIBUTARIO","QRD"))
+        image=Image(raster,width=size,height=size,hAlign="CENTER")
+        story.insert(1,image)
+        story.insert(2,p("NO REMITIDA · NO VERIFICABLE","QRD"))
+        story.insert(3,Spacer(1,8))
     for item in payload.get("details",[]): story.append(p(item))
     story.append(Spacer(1,8))
     if payload.get("columns"):
