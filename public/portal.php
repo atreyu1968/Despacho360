@@ -9,20 +9,20 @@ function portal_identity():int{
  $id=(int)($_SESSION['portal_client']??0);
  if(!$id)return 0;
  $a=q('SELECT enabled,revision FROM portal_accounts WHERE client_id=?',[$id])->fetch();
- if(!$a||!(int)$a['enabled']||(int)$a['revision']!==(int)($_SESSION['portal_revision']??0)||time()-(int)($_SESSION['portal_since']??0)>28800){
-  unset($_SESSION['portal_client'],$_SESSION['portal_revision'],$_SESSION['portal_since']);return 0;
+ if(!$a||!(int)$a['enabled']||(int)$a['revision']!==(int)($_SESSION['portal_revision']??0)||access_expired((int)($_SESSION['portal_since']??0),(int)($_SESSION['portal_last']??0))){
+  unset($_SESSION['portal_client'],$_SESSION['portal_revision'],$_SESSION['portal_since'],$_SESSION['portal_last']);return 0;
  }
- return $id;
+ $_SESSION['portal_last']=time();return $id;
 }
 function portal_login():never{
  throttle('portal-login',10,900);
- $login=email();$password=req('password',1024);
+ $login=email();$password=req('password',72);
  $a=q('SELECT * FROM portal_accounts WHERE login=?',[$login])->fetch();
  if(!$a||!(int)$a['enabled']||!password_verify($password,$a['password_hash']))throw new RuntimeException('Credenciales incorrectas.');
- session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['portal_client']=(int)$a['client_id'];$_SESSION['portal_revision']=(int)$a['revision'];$_SESSION['portal_since']=time();audit('portal_login','clients',(int)$a['client_id']);redirect('portal');
+ session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['csrf']=bin2hex(random_bytes(32));$_SESSION['portal_client']=(int)$a['client_id'];$_SESSION['portal_revision']=(int)$a['revision'];$_SESSION['portal_since']=$_SESSION['portal_last']=time();audit('portal_login','clients',(int)$a['client_id']);redirect('portal');
 }
 function portal_logout():never{
- $_SESSION=[];session_destroy();redirect('portal');
+ audit('portal_logout','clients',(int)$_SESSION['portal_client']);$_SESSION=[];session_destroy();redirect('portal');
 }
 function portal_admin_action(string $action):never{
  global $db;
