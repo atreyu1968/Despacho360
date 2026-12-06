@@ -117,7 +117,7 @@ function render_finance_detail(int $id):void{
  if($r['kind']==='Borrador de factura'&&$r['status']==='Registrado'){
   echo '<section><h2>Cobros registrados · Pendiente: '.e(finance_money($t['pending'])).'</h2>';
   if($t['pending']>0)echo form('finance_payment').$hidden.field('amount','Importe (€)').field('paid_on','Fecha','date',true,date('Y-m-d')).selectField('method','Medio',enums(['Transferencia','Tarjeta','Efectivo','Otro'])).field('reference','Referencia','text',false).'<button>Registrar cobro</button></form>';
-  table(['Fecha','Importe','Medio','Referencia'],array_map(fn($p)=>[$p['paid_on'],finance_money($p['amount_cents']),$p['method'],$p['reference']],rows('SELECT * FROM finance_payments WHERE doc_id=? ORDER BY paid_on,id',[$id])));echo '</section>';
+  echo '<div class="table"><table><thead><tr><th>Fecha</th><th>Importe</th><th>Medio</th><th>Referencia</th><th>Documento</th></tr></thead><tbody>';foreach(rows('SELECT * FROM finance_payments WHERE doc_id=? ORDER BY paid_on,id',[$id]) as $p)echo '<tr><td>'.e($p['paid_on']).'</td><td>'.e(finance_money($p['amount_cents'])).'</td><td>'.e($p['method']).'</td><td>'.e($p['reference']).'</td><td><a href="?p=payment-pdf&amp;id='.e($p['id']).'">Constancia PDF</a></td></tr>';echo '</tbody></table></div></section>';
  }
 }
 function finance_print(bool $admin):never{
