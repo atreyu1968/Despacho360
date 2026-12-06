@@ -74,6 +74,8 @@ require_once __DIR__.'/recurring.php';
 recurring_schema();
 require_once __DIR__.'/brand.php';
 brand_schema();
+require_once __DIR__.'/assistant.php';
+assistant_schema();
 $brand=brand_info();
 if(PHP_SAPI==='cli'&&($argv[1]??'')==='mail-worker'){echo 'Procesados: '.mail_process().PHP_EOL;exit;}
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
@@ -109,6 +111,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='logout'){$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
+   case 'ai_config':
+   case 'ai_remove_key':
+   case 'ai_prepare':
+   case 'ai_generate':
+   case 'ai_save':
+   case 'ai_delete':
+   case 'ai_clear':
+    assistant_action($action);
    case 'brand_save':
    case 'brand_logo':
    case 'brand_remove':
@@ -226,11 +236,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','audit'=>'Auditoría'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.12.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.13.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
 <?php elseif($page==='team'):?><?php render_team($teamActor);?>
@@ -240,6 +250,7 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='booking'):?><?php render_free_slots();?><section class="auth" id="booking-form"><span class="eyebrow">ATENCIÓN AL CLIENTE</span><h1>Solicite una cita</h1><p>La reserva queda pendiente de confirmación por el despacho. Consulte las horas libres según el profesional y el servicio (hora canaria).</p>
 <?=form('public_book').($portalClient?'<p>La solicitud se vinculará a su cuenta privada.</p>':field('name','Nombre y apellidos').field('email','Correo electrónico','email').field('phone','Teléfono','tel')).selectField('service','Servicio',options(rows('SELECT * FROM services ORDER BY name'),'name',(int)($_GET['service']??0))).selectField('staff','Profesional',options(rows('SELECT * FROM staff ORDER BY name'),'name',(int)($_GET['staff']??0))).field('date','Fecha','date',true,is_string($_GET['date']??null)?$_GET['date']:'').field('time','Hora (intervalos de 15 minutos)','time',true,is_string($_GET['time']??null)?$_GET['time']:'').selectField('mode','Modalidad',enums(['Presencial','Telefónica','Videollamada']))?><label class="check"><input type="checkbox" name="consent" value="yes" required> He leído el aviso: los datos se emplean para tramitar mi solicitud de cita.</label><button>Solicitar cita</button></form><p class="muted">Versión piloto: no introduzca datos personales reales hasta que el despacho publique su información de privacidad completa.</p><a href="?p=home">Acceso profesional</a></section>
 <?php elseif($page==='home'):?><?php render_dashboard();?>
+<?php elseif($page==='assistant'):?><?php render_assistant();?>
 <?php elseif($page==='branding'):?><?php render_branding();?>
 <?php elseif($page==='clients'):?><?php render_crm();?>
 <?php elseif($page==='staff'):?><?php render_team_admin();?>
