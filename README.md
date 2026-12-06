@@ -562,3 +562,10 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - Índices y agregados SQL para mejorar consultas de disponibilidad, relaciones y paneles económicos. Sin alterar el criterio de cálculo del margen.
 - [Auditoría de escala y concurrencia](docs/auditoria-escala-rc1.md). Ensayo aislado con 5.000 clientes, 20 profesionales, 50.000 citas y 10.000 expedientes, comprobaciones económicas y solicitudes simultáneas. [Resultado de carga](https://github.com/atreyu1968/Despacho360/actions/runs/47707691329).
 - Pendiente confirmación de las nuevas pruebas acumuladas y de carga. El paquete RC1 anterior no contiene estos cambios. No es una versión estable de producción.
+
+## Optimización de formularios y listados RC1
+
+- Selectores con búsqueda de clientes y expedientes, 30 resultados por página, ámbito por cliente y permisos explícitos. Sin JavaScript se limita la selección inicial a 30 registros y al elemento preseleccionado.
+- Listados de economía, contratos, tareas y vencimientos paginados. Los totales económicos se calculan sobre el conjunto filtrado.
+- [Informe técnico y resultados](docs/selectores-y-listados.md). La [prueba de carga 47708371307](https://github.com/atreyu1968/Despacho360/actions/runs/47708371307) fue satisfactoria: reducción de HTML del 87,1 % en expedientes, 92,7 % en agenda y 95,2 % en rentabilidad. Se mantuvieron las garantías de concurrencia ensayadas.
+- Capturas 74 y 75 y pruebas de navegador pendientes de confirmación. El paquete RC1 anterior no contiene estos cambios.
