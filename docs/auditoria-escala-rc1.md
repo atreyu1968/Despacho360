@@ -12,7 +12,7 @@ Workflow load.yml y tests/load_test.py crean una SQLite desechable y lanzan PHP 
 
 Se miden los tiempos y tamaños de respuesta en las pantallas principales, segunda página y CSV de margen. Se comprueba aritmética (incluida tarifa ausente), límites de listados y acceso directo a cita histórica. Ocho sesiones independientes solicitan la misma cita simultáneamente; solo una debe registrarse. Dos sesiones administrativas compiten por registrar el saldo completo de un documento: solo una debe aceptarse. Se verifica el estado final directamente en SQLite y las claves foráneas.
 
-El resultado del ensayo 47707691329 se consulta en GitHub Actions. No se afirma que haya superado las pruebas hasta confirmarlo. El ensayo no mide saturación prolongada, capacidad de usuarios concurrentes de producción, TLS/Cloudflare, cargas de archivos grandes, recuperación en caso de caída ni rendimiento en el Proxmox del usuario.
+El ensayo [47707691329](https://github.com/atreyu1968/Despacho360/actions/runs/47707691329) terminó satisfactoriamente; se verificaron los registros finales y las métricas publicadas. El ensayo no mide saturación prolongada, capacidad de usuarios concurrentes de producción, TLS/Cloudflare, cargas de archivos grandes, recuperación en caso de caída ni rendimiento en el Proxmox del usuario.
 
 ## Pendientes de auditoría
 - Formularios con selectores que incluyen todos los clientes o expedientes: medir tamaños y sustituir por búsqueda selectiva si la evidencia lo aconseja.
@@ -22,3 +22,18 @@ El resultado del ensayo 47707691329 se consulta en GitHub Actions. No se afirma 
 - Revisión sistemática de autorización, gestión de sesiones, concurrencia de cambios de estado, integridad, privacidad y recuperación.
 
 El piloto sigue restringido a datos ficticios. El módulo fiscal no emite facturas ni remite registros.
+
+## Resultados observados
+
+| Operación | Tiempo HTTP local | Tamaño HTML/CSV |
+|---|---:|---:|
+| Panel | 12,1 ms | 6.448 B |
+| Clientes | 2,6 ms | 11.789 B |
+| Expedientes | 11,3 ms | 311.769 B |
+| Agenda | 13,2 ms | 292.942 B |
+| Rentabilidad | 30,4 ms | 605.758 B |
+| CSV de 10.000 expedientes | 87,5 ms | 1.080.606 B |
+| Ocho reservas concurrentes | 39,8 ms | 1 aceptada, 7 rechazadas |
+| Dos cobros concurrentes | 6,4 ms | 1 aceptado, 1 rechazado |
+
+Medición individual en runner Ubuntu, sin TLS ni red externa, no es un percentil ni una garantía de capacidad de producción. El peso de los selectores completos sigue siendo un candidato claro a optimización.
