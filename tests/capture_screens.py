@@ -258,6 +258,12 @@ with tempfile.TemporaryDirectory() as data:
             capture("46-asistente-prompt")
             submit("assistant","ai_save",dict(kind="Correo profesional",title="Solicitud documental de demostración",body="Estimado cliente: le solicitamos la documentación indicada para revisar el expediente de prueba. Gracias.",status="Revisado",anonymous=True,reviewed=True))
             capture("47-asistente-borrador")
+            page.goto(url+"?p=services")
+            page.locator("summary").filter(has_text="Editar servicio").first.click()
+            capture("48-edicion-servicio")
+            page.goto(url+"?p=agenda")
+            page.locator("summary").filter(has_text="Reprogramar cita").first.click()
+            capture("49-reprogramacion-administrativa")
             browser.close()
     finally:
         server.terminate()
