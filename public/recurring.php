@@ -65,6 +65,7 @@ function render_contracts():void{
  echo field('title','Servicio contratado').field('first_month','Primer mes','month',true,date('Y-m')).field('last_month','Último mes (opcional)','month',false).field('amount','Cuota base mensual (€)').selectField('tax_kind','Impuesto',enums(['IGIC','IVA','Sin impuesto'])).field('tax','Tipo (%)','text',true,'0').field('withholding','Retención (%)','text',true,'0').'<button>Crear contrato</button></form></section><section><h2>Generación mensual</h2>'.form('contract_batch').field('period','Periodo','month',true,date('Y-m')).'<label class="check"><span>Se omiten contratos suspendidos, finalizados o periodos ya generados.</span></label><button>Generar borradores del periodo</button></form></section><section><h2>Contratos registrados</h2>';
  foreach(rows('SELECT c.*,cl.name client FROM service_contracts c JOIN clients cl ON cl.id=c.client_id'.($client?' WHERE c.client_id=?':'').' ORDER BY c.id DESC',$client?[$client]:[]) as $r){
   echo '<article class="record"><strong>'.e($r['title']).'</strong><p>'.e($r['client'].' · '.$r['status'].' · '.$r['first_month'].' a '.($r['last_month']?:'indefinido').' · '.finance_money($r['amount_cents']).' / mes').'</p>';
+  echo '<p><a class="button" href="?p=contract-pdf&amp;id='.e($r['id']).'">Ficha de contrato PDF</a></p>';
   $h='<input type="hidden" name="contract_id" value="'.e($r['id']).'">';
   if($r['status']!=='Finalizado')echo form('contract_status').$h.crm_select('status','Estado',['Activo','Suspendido','Finalizado'],$r['status']).'<button>Actualizar</button></form>';
   if($r['status']==='Activo')echo form('contract_generate').$h.field('period','Periodo','month',true,date('Y-m')).'<button>Generar cuota</button></form>';
@@ -86,7 +87,7 @@ function report_rows():array{
  }return $result;
 }
 function render_reports():void{
- echo '<h1>Informes de dirección</h1><section><h2>Margen estimado por expediente</h2><p class="muted">Base de documentos internos registrados menos costes directos y coste laboral estimado con las tarifas actuales. No incluye impuestos, retenciones, gastos generales ni ingresos no vinculados. No representa beneficio contable ni flujo de caja. Si falta alguna tarifa, no se calcula el margen.</p>';
+ echo '<h1>Informes de dirección</h1><section><h2>Margen estimado por expediente</h2><a class="button" href="?p=margin-pdf">Descargar informe PDF</a><p class="muted">Base de documentos internos registrados menos costes directos y coste laboral estimado con las tarifas actuales. No incluye impuestos, retenciones, gastos generales ni ingresos no vinculados. No representa beneficio contable ni flujo de caja. Si falta alguna tarifa, no se calcula el margen.</p>';
  table(['Expediente','Cliente','Base registrada','Minutos','Coste laboral estimado','Otros costes','Margen estimado'],report_rows());
  echo '</section><section><h2>Tarifas internas de coste</h2>'.form('staff_cost').selectField('staff_id','Profesional',options(rows('SELECT id,name FROM staff ORDER BY name'))).field('hourly','Coste por hora (€)').'<button>Guardar tarifa</button></form>';
  table(['Profesional','Coste por hora'],array_map(fn($r)=>[$r['name'],$r['hourly_cents']===null?'Sin configurar':finance_money($r['hourly_cents'])],rows('SELECT s.name,c.hourly_cents FROM staff s LEFT JOIN staff_costs c ON c.staff_id=s.id ORDER BY s.name')));
