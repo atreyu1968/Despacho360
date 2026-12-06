@@ -39,7 +39,7 @@ function render_navigation(array $nav,string $page,array $b):void{
  echo '<aside class="nav-sidebar"><a class="brand corporate-brand" href="?p=home">';
  if($b['has_logo'])echo '<img src="?p=brand-logo" alt="">';else echo '<span class="brand-mark">D360</span>';
  echo '<span class="brand-name">'.e($b['commercial_name']).'<small>ESPACIO PROFESIONAL</small></span></a><nav aria-label="Menú principal">';
- $groups=['Inicio'=>['home'],'Atención al cliente'=>['agenda','availability','clients','portal-admin'],'Trabajo profesional'=>['cases','tasks','procedures','documents','services','assistant'],'Economía'=>['finance','fiscal','fiscal-adjust','vf-technical','contracts','reports'],'Administración'=>['staff','organization','branding','mail','security','audit']];
+ $groups=['Inicio'=>['home'],'Atención al cliente'=>['agenda','availability','clients','portal-admin'],'Trabajo profesional'=>['cases','tasks','procedures','documents','services','assistant'],'Economía'=>['finance','fiscal','fiscal-adjust','vf-technical','vf-queue','contracts','reports'],'Administración'=>['staff','organization','branding','mail','security','audit']];
  foreach($groups as $title=>$keys){
   echo '<details class="nav-group" '.(in_array($page,$keys,true)?'open':'').'><summary>'.e($title).'</summary>';
   foreach($keys as $k)if(isset($nav[$k]))echo '<a '.($page===$k?'class="active" aria-current="page"':'').' href="?p='.e($k).'">'.e($nav[$k]).'</a>';
