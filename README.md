@@ -1,4 +1,4 @@
-# Despacho360 · v0.23.0 piloto
+# Despacho360 · v0.24.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -476,3 +476,15 @@ La ejecución 47702780269 de v0.21.0 concluyó satisfactoriamente. La v0.22.0 si
 - [Captura del lote XML](docs/capturas/65-verifactu-lote-xml.png), pendiente de CI.
 
 El resultado de v0.22.0 (47703232660) fue satisfactorio. La v0.23.0 sigue siendo un laboratorio: no genera registros a partir de facturas reales, no implementa XML de rectificación, no tiene conector SOAP, no genera QR fiscal y no habilita emisión fiscal. La conformidad XSD, incluso si se obtiene, no acredita las reglas tributarias ni el cumplimiento integral.
+
+## Cola de remisión y respuestas SOAP — v0.24.0
+
+- Laboratorio exclusivamente local, sin transporte de red: preparación de sobre SOAP 1.1 con el lote sintético, huella del mensaje, prevención de lotes duplicados y cola persistente.
+- Analizador de respuestas sintéticas basado en la descripción oficial de servicios web: estado global, estados por registro, CSV ficticio, tiempo de espera, errores y datos de duplicidad. Correspondencia por emisor, número, fecha y operación. Se conservan el mensaje original y cada intento.
+- Ocho escenarios de prueba, incluidos falta de respuesta, fallos SOAP y respuesta inválida. El reintento conserva el mensaje original y espera al menos 60 segundos en el laboratorio.
+- No se solicita ni almacena el certificado electrónico. No se conecta a ningún entorno AEAT, no se remiten registros y no se habilita facturación fiscal. El control de flujo completo, subsanaciones y conciliación real siguen pendientes.
+- Requisito para instalaciones existentes: `apt-get install php-xml` y reiniciar el servicio PHP-FPM correspondiente. Las instalaciones nuevas incluyen la dependencia.
+- [Manual de transporte y pruebas](docs/verifactu-transporte-pruebas.md).
+- Capturas previstas: [cola](docs/capturas/66-verifactu-cola.png), [lote pendiente](docs/capturas/67-verifactu-lote-pendiente.png), [respuesta parcial](docs/capturas/68-verifactu-respuesta-parcial.png).
+
+La ejecución XSD 47703837098 de v0.23.0 fue satisfactoria. Las nuevas pruebas del analizador y la cola se ejecutan mediante CI. Las respuestas son sintéticas y no han sido contrastadas con el XSD de respuesta oficial ni con un servicio real. El programa sigue siendo un piloto para datos ficticios.
