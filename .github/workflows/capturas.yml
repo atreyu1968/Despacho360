@@ -47,6 +47,8 @@ jobs:
           /usr/bin/python3 tests/xlsx_test.py
       - name: Capturar pantallas reales
         run: python tests/capture_screens.py
+      - name: Validar enlaces documentales
+        run: python tests/docs_links.py
       - uses: actions/upload-artifact@v4
         with:
           name: despacho360-capturas
