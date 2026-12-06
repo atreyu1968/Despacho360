@@ -577,3 +577,10 @@ La validación de la RC1 no elimina los bloqueos del protocolo de aceptación: i
 - [Matriz de permisos y auditoría interna](docs/auditoria-accesos-rc1.md). Nuevo workflow de regresión de autorizaciones, revocación, integridad de objetos y caducidad.
 - Las pruebas visuales de los selectores de la revisión anterior superaron la ejecución 47708444951. La [auditoría de accesos 47708943518](https://github.com/atreyu1968/Despacho360/actions/runs/47708943518) concluyó correctamente: 208 comprobaciones contabilizadas de perfil/objeto, más ensayos de caducidad, revocación, métodos y trazabilidad.
 - No se declara seguridad integral ni aptitud para producción. El paquete RC1 anterior no contiene los cambios recientes.
+
+## Revisión visual adaptable RC1
+
+- Menú administrativo plegable en móvil, navegación por teclado, salto al contenido, formularios táctiles y contenedores de desplazamiento interno para tablas y calendarios.
+- [Auditoría visual y usabilidad](docs/auditoria-visual-rc1.md). Nuevo ensayo Chromium en 1440×900, 1280×720, 768×1024, 390×844 y 360×800, con medición de anchuras y comprobación del menú móvil.
+- [Ejecución de pruebas 47709336345](https://github.com/atreyu1968/Despacho360/actions/runs/47709336345). Capturas 76–80 previstas en el flujo automático. Resultado pendiente de confirmación.
+- Las pruebas no equivalen a certificación de accesibilidad ni a validación en dispositivos físicos. El paquete RC1 anterior no contiene estas mejoras.
