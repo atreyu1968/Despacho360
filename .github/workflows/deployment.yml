@@ -1,0 +1,43 @@
+name: Instalación y recuperación Ubuntu
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'install.sh'
+      - 'update.sh'
+      - 'restore.sh'
+      - 'backup.sh'
+      - 'ops/sqlite-backup.sh'
+      - 'tests/deployment_ci.py'
+      - '.github/workflows/deployment.yml'
+permissions:
+  contents: read
+concurrency:
+  group: despacho360-deployment
+  cancel-in-progress: true
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar en runner desechable desde el commit probado
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          source_dir=$(mktemp -d /tmp/despacho360-ci-XXXXXXXX)
+          git clone --no-local "$GITHUB_WORKSPACE" "$source_dir"
+          git -C "$source_dir" checkout -B main "$GITHUB_SHA"
+          sudo systemctl stop nginx apache2 2>/dev/null || true
+          printf '%s\n' 'CI-only-Despacho360-2026!' | sudo bash install.sh --local-checkout "$source_dir"
+      - name: Probar HTTP, actualización, copia y restauración reales
+        run: sudo --preserve-env=GITHUB_ACTIONS /usr/bin/python3 tests/deployment_ci.py
+      - name: Diagnóstico si falla
+        if: failure()
+        run: |
+          sudo nginx -t || true
+          sudo journalctl -u nginx --no-pager -n 40 || true
+          version=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || true)
+          if [ -n "$version" ]; then sudo journalctl -u "php$version-fpm" --no-pager -n 40 || true; fi
