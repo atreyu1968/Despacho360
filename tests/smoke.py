@@ -350,6 +350,30 @@ with tempfile.TemporaryDirectory() as data:
                     raise AssertionError("Adjustment was editable")
                 except sqlite3.IntegrityError:
                     pass
+            # SOAP laboratory: request stays fixed, no actual submission.
+            assert "Operación local de laboratorio registrada" in post(admin,"vf-queue","vf_queue_add",confirm="yes")
+            assert "ya está en la cola" in post(admin,"vf-queue","vf_queue_add",confirm="yes")
+            assert "Operación local de laboratorio registrada" in post(admin,"vf-queue","vf_queue_run",queue_id="1",scenario="timeout",confirm="yes")
+            assert "Sin respuesta" in get(admin,"vf-queue")
+            assert "Respete el tiempo de espera" in post(admin,"vf-queue","vf_queue_run",queue_id="1",scenario="mixed",confirm="yes")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                original=db.execute("SELECT digest,request_xml FROM vf_lab_queue WHERE id=1").fetchone()
+                # Advance the simulated clock without sleeping; do not modify the request.
+                db.execute("UPDATE vf_lab_queue SET retry_after=0 WHERE id=1")
+            assert "Operación local de laboratorio registrada" in post(admin,"vf-queue","vf_queue_run",queue_id="1",scenario="mixed",confirm="yes")
+            assert "AceptadoConErrores" in get(admin,"vf-queue")
+            assert "Lote no disponible" in post(admin,"vf-queue","vf_queue_run",queue_id="1",scenario="correct",confirm="yes")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                assert db.execute("SELECT digest,request_xml FROM vf_lab_queue WHERE id=1").fetchone()==original
+                attempts=db.execute("SELECT scenario,result_json FROM vf_lab_attempts ORDER BY id").fetchall()
+                assert [a[0] for a in attempts]==["timeout","mixed"]
+                assert json.loads(attempts[1][1])["csv"]=="SIM-CSV-00000001"
+            assert "Acceso restringido" in post(public,"booking","vf_queue_add",confirm="yes")
+            try:
+                get(public,"vf-queue-xml&id=1")
+                raise AssertionError("Private SOAP accessible")
+            except urllib.error.HTTPError as error:
+                assert error.code==403
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
