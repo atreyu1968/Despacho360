@@ -1,4 +1,4 @@
-# Despacho360 · v0.7.0 piloto
+# Despacho360 · v0.8.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -200,3 +200,26 @@ Pendientes: facturación recurrente, cuotas, PDF generado en servidor, conciliac
 - [Economía en la ficha CRM](docs/capturas/25-crm-economia.png)
 
 Las nuevas capturas se publican tras superar CI.
+
+## Portal privado v0.8.0
+
+- Acceso en `/?p=portal`, separado del área de administración.
+- En **Portal clientes**, seleccionar un cliente, indicar correo de acceso y contraseña inicial de al menos 12 bytes, y habilitar la cuenta. Comunicar credenciales por un canal seguro; no se envían automáticamente.
+- Las contraseñas se guardan mediante password_hash. Cambio de contraseña y revocación de sesiones mediante revisión de cuenta. Caducidad absoluta de sesión del cliente: 8 horas. Limitación de intentos.
+- Consulta de citas propias, expedientes (asunto, estado y vencimiento, sin notas internas), solicitudes documentales y presupuestos presentados, aceptados o rechazados.
+- Los documentos requieren autorización expresa de cada versión desde el panel de administración. La descarga comprueba identidad y titularidad en cada petición; las versiones no compartidas permanecen privadas.
+- Las solicitudes de cita desde una cuenta autenticada se vinculan al cliente correspondiente.
+- Los borradores de facturas y comunicaciones internas no aparecen en el portal.
+- Pendiente: subida documental por el cliente, cancelación/reprogramación autónoma, aceptación de presupuestos desde el portal, recuperación automática de contraseña, segundo factor, revisión independiente de seguridad y RGPD, HTTPS obligatorio antes de exposición pública.
+
+### Galería
+- [Administración de cuentas y documentos compartidos](docs/capturas/26-administracion-portal.png)
+- [Acceso al portal](docs/capturas/27-acceso-portal.png)
+- [Inicio](docs/capturas/28-portal-summary.png)
+- [Mis citas](docs/capturas/28-portal-appointments.png)
+- [Mis expedientes](docs/capturas/28-portal-cases.png)
+- [Mis documentos](docs/capturas/28-portal-documents.png)
+- [Mis presupuestos](docs/capturas/28-portal-finance.png)
+- [Mi contraseña](docs/capturas/28-portal-password.png)
+
+**Corrección v0.7.0:** las pruebas funcionales económicas pasaron; la generación de capturas falló al interpretar la advertencia fiscal como un error del formulario. Se ha separado su clase CSS. Las nuevas capturas y pruebas de aislamiento se verifican en CI.
