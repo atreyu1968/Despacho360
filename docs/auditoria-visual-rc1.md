@@ -26,3 +26,7 @@ El flujo de capturas ejecuta tests/responsive_audit.py desde tests/capture_scree
 
 ## Límites
 Las resoluciones representan ventanas virtuales de Chromium, no pruebas en dispositivos físicos, Safari o Firefox. No se ha certificado conformidad con WCAG, contraste completo, lector de pantalla ni usabilidad mediante participantes reales. La comprobación de anchura no sustituye la inspección visual humana de todos los elementos. El módulo fiscal sigue en simulación y el piloto no está autorizado para datos reales.
+
+## Resultado final verificado
+
+La [ejecución 47709912925](https://github.com/atreyu1968/Despacho360/actions/runs/47709912925) superó 205 comprobaciones de página/resolución sin desbordamientos horizontales del documento. Capturas publicadas: [portátil](capturas/76-panel-portatil13.png), [tableta](capturas/76-panel-tableta.png), [móvil](capturas/76-panel-movil.png), [menú](capturas/78-menu-movil.png), [portal](capturas/79-portal-movil.png) y [reservas](capturas/80-reservas-movil.png). La prueba no equivale a una certificación WCAG.
