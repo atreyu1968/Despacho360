@@ -6,6 +6,8 @@ on:
     paths:
       - 'public/**'
       - 'tests/**'
+      - '*.sh'
+      - 'ops/**'
       - '.github/workflows/capturas.yml'
 permissions:
   contents: write
@@ -25,13 +27,15 @@ jobs:
       - name: Instalar dependencias
         run: |
           sudo apt-get update
-          sudo apt-get install -y php-cli php-sqlite3
+          sudo apt-get install -y php-cli php-sqlite3 sqlite3
           php -r 'if (!in_array("sqlite", PDO::getAvailableDrivers(), true)) exit(1);'
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - name: Verificar sintaxis e integración
         run: |
           find public -name '*.php' -print0 | xargs -0 -n1 php -l
+          for script in *.sh ops/*.sh tests/*.sh; do bash -n "$script"; done
+          bash tests/backup_test.sh
           python tests/smoke.py
       - name: Capturar pantallas reales
         run: python tests/capture_screens.py
