@@ -323,6 +323,11 @@ with tempfile.TemporaryDirectory() as data:
                 document=Path(folder)/"demo.pdf"
                 document.write_bytes(response.body())
                 subprocess.run(["pdftoppm","-f","1","-l","1","-r","150","-png","-singlefile",str(document),str(output/"70-documento-fiscal-demo")],check=True,timeout=30)
+            page.goto(url+"?p=readiness")
+            assert "Comprobaciones de instalación" in page.locator("body").inner_text()
+            capture("71-diagnostico-instalacion")
+            page.goto(url+"?p=help")
+            capture("72-ayuda-integrada")
             browser.close()
     finally:
         server.terminate()
