@@ -314,6 +314,15 @@ with tempfile.TemporaryDirectory() as data:
             capture("67-verifactu-lote-pendiente")
             submit("vf-queue","vf_queue_run",dict(scenario="mixed",confirm=True))
             capture("68-verifactu-respuesta-parcial")
+            page.goto(url+"?p=vf-technical")
+            page.locator("summary").filter(has_text="Formato de URL del entorno de pruebas").click()
+            capture("69-verifactu-qr-laboratorio")
+            response=ctx.request.get(url+"?p=vf-demo-pdf",timeout=30000)
+            assert response.ok and response.body().startswith(b"%PDF-")
+            with tempfile.TemporaryDirectory() as folder:
+                document=Path(folder)/"demo.pdf"
+                document.write_bytes(response.body())
+                subprocess.run(["pdftoppm","-f","1","-l","1","-r","150","-png","-singlefile",str(document),str(output/"70-documento-fiscal-demo")],check=True,timeout=30)
             browser.close()
     finally:
         server.terminate()
