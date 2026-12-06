@@ -1,8 +1,8 @@
-# Despacho360 · v0.26.0 piloto
+# Despacho360 · v0.27.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
-## Funciones disponibles (v0.26.0)
+## Funciones disponibles (v0.27.0)
 
 - CRM: fichas de clientes, contactos, interacciones, expedientes y archivo documental con versiones.
 - Agenda gráfica diaria, semanal y mensual, disponibilidad individual, bloqueos, reservas públicas y reprogramación.
@@ -516,4 +516,13 @@ La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 qu
 - Manuales de administración y cliente publicados; revisión de la introducción del README para reflejar las funciones actuales.
 - Flujo independiente `deployment.yml`: prueba en runner desechable Ubuntu 24.04 de instalación real, acceso HTTP, creación de cliente, descarga PDF/XLSX, actualización fast-forward, copia y restauración con revocación de sesiones. No ejecutar el ensayo destructivo en una instalación existente. El resultado depende de CI.
 - La conexión real a AEAT, el tratamiento de datos reales y la emisión fiscal permanecen bloqueados. Faltan credenciales autorizadas, validación externa y revisión normativa/técnica; no subir secretos al repositorio.
+
+
+## Consolidación y paquete piloto — v0.27.0
+
+- Comprobación de longitud y SHA-256 antes de descargar documentos o aceptar aportaciones. Un fallo de integridad bloquea la operación; la huella no protege frente a un operador que pueda modificar simultáneamente los datos y la huella.
+- El ensayo de instalación Ubuntu se amplía al ciclo completo TOTP (alta, acceso, repetición, revocación y recuperación root) y al temporizador systemd de copias.
+- Flujo independiente `package.yml`: ZIP del commit exacto con código, scripts, pruebas, documentación y capturas ya presentes en dicho commit. Incluye COMMIT.txt y SHA-256 del ZIP. Comprueba los nombres de archivos para excluir bases de datos y formatos de credenciales; no equivale a una auditoría de secretos. Descarga desde GitHub Actions → Paquete de distribución piloto → Artifacts (30 días de retención).
+- El ZIP es una copia de revisión del código, no un instalador autónomo: la instalación habitual sigue siendo desde GitHub con install.sh. No contiene datos de ninguna instalación.
+- La prueba de instalación, actualización y restauración de v0.26.0 (47705374704) concluyó correctamente. Las nuevas comprobaciones deben confirmarse en sus ejecuciones correspondientes. El proyecto no se declara apto para producción: siguen pendientes ClamAV real, Resend/OpenAI autorizados, HTTPS/Cloudflare, auditoría independiente y facturación fiscal completa.
 
