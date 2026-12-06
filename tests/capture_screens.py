@@ -68,6 +68,11 @@ with tempfile.TemporaryDirectory() as data:
             public = browser.new_context(viewport={"width":1440,"height":1000},locale="es-ES").new_page()
             public.goto(url+"?p=booking")
             capture("09-reserva-publica",public)
+            for view in ["day","week","month"]:
+                page.goto(url+"?p=agenda&view="+view+"&day="+str(day))
+                assert page.locator(".calendar-grid."+view).count()==1
+                assert page.locator(".cal-event").count()>=3
+                capture("11-calendario-"+view)
             mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,locale="es-ES").new_page()
             mobile.goto(url+"?p=booking")
             capture("10-reserva-movil",mobile)
