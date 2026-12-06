@@ -1,4 +1,4 @@
-# Despacho360 · v0.4.0 piloto
+# Despacho360 · v0.5.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -126,3 +126,20 @@ Directorio con búsqueda y paginación, ficha individual con datos identificativ
 - [Comunicaciones](docs/capturas/14-crm-interactions.png)
 
 Las capturas se generan cuando pasan las pruebas. Pendientes: fotografía o logotipo real, archivo documental, correo automático, facturación, deduplicación avanzada y permisos multiusuario. Las comunicaciones de esta versión son anotaciones internas, no correos enviados.
+
+## Archivo documental y expedientes v0.5.0
+
+- Archivo por cliente y expediente, categorías, versiones numeradas, SHA-256 y descarga autenticada; PDF, PNG y JPEG hasta 5 MB por archivo. Vista directa de imágenes; los PDF se descargan para abrirlos en un visor.
+- Archivos almacenados como BLOB en SQLite privada, incluidos en la copia de seguridad de la base de datos. No hay análisis antivirus ni política automatizada de retención; solo datos ficticios en esta fase.
+- Solicitudes internas de documentos con fechas límite y estados. No se envían automáticamente al cliente.
+- Ficha de expediente editable, tareas con prioridad y responsable, control de cierre con tareas pendientes, actuaciones y minutos registrados, listado de vencimientos.
+- El instalador nuevo configura los límites de subida. En instalaciones previas, ajustar upload_max_filesize=5M, post_max_size=6M en el pool PHP-FPM y client_max_body_size 6m en Nginx y recargar servicios; update.sh no modifica la configuración de servidor.
+
+### Nuevas capturas
+
+- [Archivo documental](docs/capturas/15-archivo-documental.png)
+- [Expediente avanzado](docs/capturas/16-expediente-detalle.png)
+- [Tareas y plazos](docs/capturas/17-tareas-plazos.png)
+- [Documentos en CRM](docs/capturas/18-crm-documentos.png)
+
+Pendientes: fotografías, plantillas de procedimientos, avisos automáticos, portal privado, permisos multiusuario, facturación y Resend. Capturas nuevas condicionadas a la ejecución correcta de CI.
