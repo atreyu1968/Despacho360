@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'public/vf_xml.php'
+      - 'public/vf_soap.php'
+      - 'tests/vf_response_xsd_test.py'
       - 'public/vf_technical.php'
       - 'ops/fetch_vf_schemas.py'
       - 'ops/validate_xml.py'
@@ -25,6 +27,8 @@ jobs:
         run: /usr/bin/python3 ops/fetch_vf_schemas.py /tmp/vf-public-schemas
       - name: Validar lote ficticio y rechazar un caso inválido
         run: /usr/bin/python3 tests/vf_xml_test.py /tmp/vf-public-schemas/offline
+      - name: Validar respuestas SOAP sintéticas frente a XSD
+        run: /usr/bin/python3 tests/vf_response_xsd_test.py /tmp/vf-public-schemas/offline
       - uses: actions/upload-artifact@v4
         if: always()
         with:
