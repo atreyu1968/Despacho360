@@ -296,6 +296,22 @@ with tempfile.TemporaryDirectory() as data:
                 assert db.execute("SELECT staff_id,minutes FROM case_actions WHERE case_id=?",(proc_case,)).fetchall()==[(1,30)]
             assert "Operación guardada" in post(reception,"team","reception_status",appointment_id=str(reception_id),status="Cancelada",verified="yes")
             assert "Bienvenido" in get(reception,"finance")
+            # Additional PDF and XLSX reports use the same administrator authorization.
+            for route in ["contract-pdf&id=1","margin-pdf","payment-pdf&id=1"]:
+                with admin.open(base+"?p="+route,timeout=30) as response:
+                    assert response.headers.get_content_type()=="application/pdf"
+                    assert response.read().startswith(b"%PDF-")
+            for kind in ["clients","agenda","tasks","finance","contracts","margin"]:
+                route="export-xlsx&kind="+kind
+                with admin.open(base+"?p="+route,timeout=40) as response:
+                    assert response.headers.get_content_type()=="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    assert response.read().startswith(b"PK")
+            for route in ["export-xlsx&kind=clients","contract-pdf&id=1","margin-pdf","payment-pdf&id=1"]:
+                try:
+                    get(public,route)
+                    raise AssertionError("Private report accessible")
+                except urllib.error.HTTPError as error:
+                    assert error.code==403
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
