@@ -46,7 +46,10 @@ if [[ -f "$dir/despacho.sqlite" ]]; then
     sqlite_verified_backup "$dir/despacho.sqlite" "$backup"
     sha256sum "$backup" > "$backup.sha256"
 fi
+umask 022
 git merge --ff-only "$next"
+umask 077
+chmod -R a+rX /opt/despacho360/public
 runuser -u www-data -- env DESPACHO_DATA_DIR="$dir" DESPACHO_ADMIN_HASH_FILE=/etc/despacho360/admin.hash php public/index.php health-check
 systemctl start "$fpm"
 rm -- "$dir/maintenance.flag"
