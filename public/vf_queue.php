@@ -52,10 +52,12 @@ function render_vf_queue():void{
    if((int)$r['retry_after']>time())echo '<p>Próximo intento a partir de '.e(date('d/m/Y H:i:s',(int)$r['retry_after'])).'.</p>';
    else echo form('vf_queue_run').'<input type="hidden" name="queue_id" value="'.e($id).'">'.selectField('scenario','Respuesta simulada',vf_queue_options()).'<label class="check"><input type="checkbox" name="confirm" value="yes" required> Ejecutar solo simulación</label><button>Simular intento</button></form>';
   }
-  foreach(rows('SELECT * FROM vf_lab_attempts WHERE queue_id=? ORDER BY id DESC',[$id]) as $a){
+  $attempts=rows('SELECT * FROM vf_lab_attempts WHERE queue_id=? ORDER BY id DESC',[$id]);
+  foreach($attempts as $a){
    $result=json_decode($a['result_json'],true,512,JSON_THROW_ON_ERROR);echo '<article class="record"><h3>Intento '.e($a['id']).' · '.e($result['state']).'</h3><p>'.e($a['created'].' · Escenario: '.$a['scenario']).'</p><p>CSV de prueba: '.e($result['csv']?:'No disponible').' · Espera: '.e($result['wait']).' s</p>';
    if(isset($result['fault']))echo '<p>'.e($result['fault']).'</p>';
    if($result['lines'])table(['Referencia','Operación','Estado simulado','Error','Duplicado'],array_map(fn($l)=>[$l['number'],$l['operation'],$l['status'],$l['error'],$l['duplicate']],$result['lines']));
+   render_vf_review($a,$result,$r['state']==='Revisión final'&&(int)$a['id']===(int)$attempts[0]['id']);
    echo '<details><summary>Respuesta XML sintética conservada</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'.e($a['response_xml']).'</pre></details></article>';
   }
   echo '</section>';
