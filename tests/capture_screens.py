@@ -81,6 +81,13 @@ with tempfile.TemporaryDirectory() as data:
             public.goto(url+"?p=booking&staff=1&service=1&date="+str(day))
             assert public.locator(".slot-grid a").count()>0
             capture("13-horas-libres",public)
+            submit("clients&id=1&tab=data","client_edit",dict(name="Comercial Atlántico, S. L.",kind="Sociedad",tax_id="FICTICIO-01",trade_name="Atlántico Demo",city="Guía de Isora",province="Santa Cruz de Tenerife",country="España",tax_regime="IGIC"))
+            submit("clients&id=1&tab=contacts","contact_save",dict(name="Contacto de demostración",role="Administración",email="contacto@example.invalid"))
+            submit("clients&id=1&tab=interactions","interaction_add",dict(channel="Llamada",subject="Seguimiento de expediente",notes="Comunicación ficticia para documentación."))
+            for tab in ["summary","data","contacts","appointments","cases","interactions"]:
+                page.goto(url+"?p=clients&id=1&tab="+tab)
+                assert page.locator(".crm-hero").count()==1
+                capture("14-crm-"+tab)
             browser.close()
     finally:
         server.terminate()
