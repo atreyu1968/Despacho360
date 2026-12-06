@@ -36,7 +36,9 @@ with tempfile.TemporaryDirectory() as data:
                 form = page.locator("form").filter(has=page.locator('input[name="action"][value="'+action+'"]')).first
                 for name, value in fields.items():
                     el = form.locator('[name="'+name+'"]')
-                    if el.evaluate("(el) => el.tagName") == "SELECT":
+                    if el.get_attribute("type") == "checkbox":
+                        el.set_checked(bool(value))
+                    elif el.evaluate("(el) => el.tagName") == "SELECT":
                         el.select_option(value=str(value))
                     else:
                         el.fill(str(value))
@@ -130,6 +132,35 @@ with tempfile.TemporaryDirectory() as data:
             for section,name in [("finance","23-gestion-economica"),("finance-print&id=2","24-documento-imprimible"),("clients&id=1&tab=finance","25-crm-economia")]:
                 page.goto(url+"?p="+section)
                 capture(name)
+            for client,login in [(1,"portal1@example.invalid"),(2,"portal2@example.invalid")]:
+                submit("portal-admin&client="+str(client),"portal_account",dict(email=login,password="DemoPortal123!",enabled=True))
+            page.goto(url+"?p=portal-admin&client=1")
+            share=page.locator("form").filter(has=page.locator('input[name="action"][value="portal_share"]')).filter(has=page.locator('input[name="version_id"][value="1"]'))
+            share.locator("button").click()
+            page.wait_for_load_state("networkidle")
+            capture("26-administracion-portal")
+            customer=browser.new_context(viewport={"width":1440,"height":1000},locale="es-ES")
+            cp=customer.new_page()
+            cp.goto(url+"?p=portal")
+            capture("27-acceso-portal",cp)
+            cp.locator('[name="email"]').fill("portal1@example.invalid")
+            cp.locator('[name="password"]').fill("DemoPortal123!")
+            cp.locator("button").click()
+            cp.wait_for_load_state("networkidle")
+            assert "Comercial Atlántico" in cp.locator("body").inner_text()
+            for tab in ["summary","appointments","cases","documents","finance","password"]:
+                cp.goto(url+"?p=portal&tab="+tab)
+                capture("28-portal-"+tab,cp)
+            assert customer.request.get(url+"?p=portal-download&version=1").body()==png
+            assert customer.request.get(url+"?p=portal-download&version=2").status==404
+            second=browser.new_context().new_page()
+            second.goto(url+"?p=portal")
+            second.locator('[name="email"]').fill("portal2@example.invalid")
+            second.locator('[name="password"]').fill("DemoPortal123!")
+            second.locator("button").click()
+            second.wait_for_load_state("networkidle")
+            assert second.context.request.get(url+"?p=portal-download&version=1").status==404
+            assert second.context.request.get(url+"?p=download&version=1").status==403
             browser.close()
     finally:
         server.terminate()
