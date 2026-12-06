@@ -1,4 +1,4 @@
-# Despacho360 · v0.8.0 piloto
+# Despacho360 · v0.9.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -223,3 +223,25 @@ Las nuevas capturas se publican tras superar CI.
 - [Mi contraseña](docs/capturas/28-portal-password.png)
 
 **Corrección v0.7.0:** las pruebas funcionales económicas pasaron; la generación de capturas falló al interpretar la advertencia fiscal como un error del formulario. Se ha separado su clase CSS. Las nuevas capturas y pruebas de aislamiento se verifican en CI.
+
+## Organización y cuentas profesionales v0.9.0
+
+- Configuración de datos corporativos de un único despacho, departamentos y sedes organizativas.
+- Fichas de profesionales editables, con teléfono, puesto, departamento, sede y fotografía privada PNG/JPEG de hasta 2 MB y 3000 píxeles por lado.
+- Cuenta individual del personal en `/?p=team`, con contraseña inicial de al menos 12 bytes, hash, caducidad absoluta de sesión de 8 horas, revocación al cambiar credenciales o permisos y registro de actividad.
+- Profesional: consulta de citas, expedientes y tareas asignadas, y finalización/reapertura de sus tareas en expedientes abiertos.
+- Recepción: consulta de agenda general futura del despacho.
+- Dirección: indicadores agregados del despacho.
+- El administrador conserva el acceso completo a los módulos existentes. Las cuentas profesionales no acceden a ellos ni a documentos privados de clientes.
+- Las fotografías se almacenan en SQLite y se sirven mediante una ruta autenticada. Solo el administrador o el titular de la cuenta profesional pueden acceder a su imagen.
+
+**Límites:** las sedes no son empresas independientes ni establecen aislamiento de datos; no existe todavía multiempresa, gestión completa delegada por rol, cartera de clientes, responsables de departamento, personalización de logotipo o segundo factor. Los perfiles de recepción y dirección son principalmente de consulta. No utilizar con datos reales antes de una auditoría de seguridad y privacidad.
+
+### Capturas
+- [Ficha profesional](docs/capturas/29-ficha-profesional.png)
+- [Organización](docs/capturas/30-organizacion.png)
+- [Acceso individual](docs/capturas/31-acceso-personal.png)
+- [Área profesional](docs/capturas/32-personal-profesional.png)
+- [Área de recepción](docs/capturas/32-personal-recepcion.png)
+
+Las capturas nuevas quedan condicionadas al resultado de CI. Se utilizan exclusivamente imágenes y datos ficticios.
