@@ -16,6 +16,35 @@ function finance_decimal(string $value,int $max=100000000):int{
  if($c>$max)throw new RuntimeException('Valor fuera del límite permitido.');
  return $c;
 }
+// Integer-cent arithmetic, with explicit bounds matching the existing input limits.
+function finance_line_amounts(int $quantity,int $unit,string $taxKind,int $tax,int $wh):array{
+ if($quantity<1||$quantity>1000||$unit<0||$unit>100000000||$tax<0||$tax>10000||$wh<0||$wh>10000||!in_array($taxKind,['IGIC','IVA','Sin impuesto'],true))throw new RuntimeException('Concepto económico fuera de los límites permitidos.');
+ if($taxKind==='Sin impuesto'&&$tax!==0)throw new RuntimeException('El tipo sin impuesto requiere porcentaje cero.');
+ $base=$quantity*$unit;
+ return ['base'=>$base,'tax'=>intdiv($base*$tax+5000,10000),'withholding'=>intdiv($base*$wh+5000,10000)];
+}
+// Only before irreversible status changes, conversion or collection; historical drafts remain editable.
+function finance_validate_document(int $id):array{
+ $doc=finance_doc($id);
+ $lines=rows('SELECT * FROM finance_lines WHERE doc_id=? ORDER BY id',[$id]);
+ if(!$lines||count($lines)>100)throw new RuntimeException('Revise el número de conceptos.');
+ $base=0;$tax=0;$wh=0;
+ foreach($lines as $l){
+  $a=finance_line_amounts((int)$l['quantity'],(int)$l['unit_cents'],$l['tax_kind'],(int)$l['tax_bp'],(int)$l['withholding_bp']);
+  if($a['base']!==(int)$l['base_cents']||$a['tax']!==(int)$l['tax_cents']||$a['withholding']!==(int)$l['withholding_cents'])throw new RuntimeException('Incoherencia aritmética en los conceptos. Revise el documento.');
+  $base+=$a['base'];$tax+=$a['tax'];$wh+=$a['withholding'];
+ }
+ $total=$base+$tax-$wh;
+ if($total<=0)throw new RuntimeException('Añada líneas con un total positivo.');
+ $paid=0;
+ foreach(rows('SELECT amount_cents,paid_on FROM finance_payments WHERE doc_id=?',[$id]) as $p){
+  $amount=(int)$p['amount_cents'];
+  if($doc['kind']!=='Borrador de factura'||$doc['status']!=='Registrado'||$amount<=0||$amount>100000000||!day($p['paid_on'])||$p['paid_on']>date('Y-m-d'))throw new RuntimeException('Incoherencia en los cobros registrados.');
+  $paid+=$amount;
+ }
+ if($paid>$total)throw new RuntimeException('Incoherencia en el saldo pendiente.');
+ return ['base'=>$base,'tax'=>$tax,'withholding'=>$wh,'total'=>$total,'paid'=>$paid,'pending'=>$total-$paid];
+}
 function finance_totals(int $id):array{
  $r=q('SELECT coalesce(sum(base_cents),0) base,coalesce(sum(tax_cents),0) tax,coalesce(sum(withholding_cents),0) withholding FROM finance_lines WHERE doc_id=?',[$id])->fetch();
  $paid=(int)q('SELECT coalesce(sum(amount_cents),0) FROM finance_payments WHERE doc_id=?',[$id])->fetchColumn();
@@ -43,7 +72,7 @@ function finance_action(string $action):never{
     $quantity=ident('quantity');if($quantity>1000)throw new RuntimeException('Cantidad máxima: 1000.');
     $unit=finance_decimal(req('unit',20));$taxKind=choice('tax_kind',['IGIC','IVA','Sin impuesto']);$tax=finance_decimal(req('tax',10),10000);$wh=finance_decimal(req('withholding',10),10000);
     if($taxKind==='Sin impuesto'&&$tax!==0)throw new RuntimeException('El tipo sin impuesto requiere porcentaje cero.');
-    $base=$quantity*$unit;$taxC=intdiv($base*$tax+5000,10000);$whC=intdiv($base*$wh+5000,10000);
+    $amounts=finance_line_amounts($quantity,$unit,$taxKind,$tax,$wh);$base=$amounts['base'];$taxC=$amounts['tax'];$whC=$amounts['withholding'];
     q('INSERT INTO finance_lines(doc_id,description,quantity,unit_cents,tax_kind,tax_bp,withholding_bp,base_cents,tax_cents,withholding_cents) VALUES(?,?,?,?,?,?,?,?,?,?)',[$id,req('description'),$quantity,$unit,$taxKind,$tax,$wh,$base,$taxC,$whC]);
    }elseif($action==='finance_remove_line'){
     if($doc['status']!=='Borrador')throw new RuntimeException('Documento bloqueado.');
@@ -52,17 +81,20 @@ function finance_action(string $action):never{
     $status=choice('status',['Presentado','Aceptado','Rechazado','Registrado','Anulado']);
     $allowed=$doc['kind']==='Presupuesto'?match($doc['status']){'Borrador'=>['Presentado'],'Presentado'=>['Aceptado','Rechazado'],default=>[]}:match($doc['status']){'Borrador'=>['Registrado','Anulado'],'Registrado'=>['Anulado'],default=>[]};
     if(!in_array($status,$allowed,true))throw new RuntimeException('Transición de estado no permitida.');
-    if($status!=='Anulado'&&($tot['total']<=0||!q('SELECT 1 FROM finance_lines WHERE doc_id=?',[$id])->fetchColumn()))throw new RuntimeException('Añada líneas con un total positivo.');
+    if($status!=='Anulado')finance_validate_document($id);
+    if($status==='Aceptado'&&!empty($doc['due'])&&$doc['due']<date('Y-m-d'))throw new RuntimeException('El presupuesto está caducado.');
     if($status==='Anulado'&&$tot['paid']>0)throw new RuntimeException('No puede anular un documento con cobros registrados.');
     q('UPDATE finance_docs SET status=? WHERE id=?',[$status,$id]);
    }elseif($action==='finance_convert'){
     if($doc['kind']!=='Presupuesto'||$doc['status']!=='Aceptado')throw new RuntimeException('Solo se convierten presupuestos aceptados.');
+    finance_validate_document($id);
     if(q('SELECT 1 FROM finance_docs WHERE source_id=?',[$id])->fetchColumn())throw new RuntimeException('El presupuesto ya tiene un borrador de factura.');
     q("INSERT INTO finance_docs(client_id,case_id,kind,status,created,due,source_id,customer_name,customer_tax,customer_address) SELECT client_id,case_id,'Borrador de factura','Borrador',?,due,id,customer_name,customer_tax,customer_address FROM finance_docs WHERE id=?",[date('Y-m-d'),$id]);
     $new=(int)$db->lastInsertId();
     q('INSERT INTO finance_lines(doc_id,description,quantity,unit_cents,tax_kind,tax_bp,withholding_bp,base_cents,tax_cents,withholding_cents) SELECT ?,description,quantity,unit_cents,tax_kind,tax_bp,withholding_bp,base_cents,tax_cents,withholding_cents FROM finance_lines WHERE doc_id=?',[$new,$id]);$id=$new;
    }elseif($action==='finance_payment'){
     if($doc['kind']!=='Borrador de factura'||$doc['status']!=='Registrado')throw new RuntimeException('El documento debe estar registrado internamente.');
+    $tot=finance_validate_document($id);
     $amount=finance_decimal(req('amount',20));$date=req('paid_on',10);
     if($amount<=0||$amount>$tot['pending'])throw new RuntimeException('El cobro debe ser positivo y no superar el pendiente.');
     if(!day($date)||$date>date('Y-m-d'))throw new RuntimeException('Fecha de cobro no válida.');
@@ -106,7 +138,7 @@ function render_finance_detail(int $id):void{
  echo '</tbody></table></div>';
  if($r['status']==='Borrador')echo form('finance_line').$hidden.field('description','Concepto').field('quantity','Cantidad entera','number',true,'1').field('unit','Precio unitario (€)','text',true,'0').selectField('tax_kind','Impuesto',enums(['IGIC','IVA','Sin impuesto'])).field('tax','Tipo (%)','text',true,'0').field('withholding','Retención (%)','text',true,'0').'<button>Añadir concepto</button></form>';
  echo '</section><section><h2>Resumen económico</h2><dl class="crm-details">';
- foreach(['Base'=>$t['base'],'Impuestos'=>$t['tax'],'Retenciones (-)'=>$t['withholding'],'Total'=>$t['total'],'Cobrado'=>$t['paid']] as $label=>$value)echo '<div><dt>'.e($label).'</dt><dd>'.e(finance_money($value)).'</dd></div>';
+ foreach(['Base'=>$t['base'],'Impuestos'=>$t['tax'],'Retenciones (-)'=>$t['withholding'],'Total antes de retenciones'=>$t['base']+$t['tax'],'Líquido a pagar'=>$t['total'],'Cobrado'=>$t['paid']] as $label=>$value)echo '<div><dt>'.e($label).'</dt><dd>'.e(finance_money($value)).'</dd></div>';
  echo '</dl></section><section><h2>Estado y operaciones</h2>';
  $states=$r['kind']==='Presupuesto'?match($r['status']){'Borrador'=>['Presentado'],'Presentado'=>['Aceptado','Rechazado'],default=>[]}:match($r['status']){'Borrador'=>['Registrado','Anulado'],'Registrado'=>['Anulado'],default=>[]};
  if($states)echo form('finance_status').$hidden.selectField('status','Nuevo estado',enums($states)).'<button>Actualizar</button></form>';
