@@ -17,6 +17,8 @@ def endurance(base, browser, get, prepare, submit, post, dbpath, server, today, 
     for b in sessions:
         assert "Actividad del despacho" in post(b,"home","login",password="Synthetic-load-2026!")
     rounds=80
+    pause=float(os.environ.get('DESPACHO_ENDURANCE_PAUSE','0.75'))
+    if not 0<=pause<=5:raise ValueError('Pause outside test bounds')
     gate=threading.Barrier(workers)
     observations=[]
     errors=[]
@@ -65,7 +67,7 @@ def endurance(base, browser, get, prepare, submit, post, dbpath, server, today, 
                 result=post(b,"finance&id="+str(document),"finance_payment",doc_id=document,amount="1.00",paid_on=str(today),method="Transferencia",reference=f"ENSAYO-{i}-{n}")
                 assert "Documento económico actualizado" in result
                 local.append(("cobro",time.perf_counter()-started))
-            time.sleep(.04)
+            time.sleep(pause)
         with lock:observations.extend(local)
     watcher=threading.Thread(target=resources,daemon=True)
     watcher.start();started=time.perf_counter()
@@ -84,7 +86,8 @@ def endurance(base, browser, get, prepare, submit, post, dbpath, server, today, 
     def stats(values):
         values=sorted(v*1000 for v in values)
         return {"count":len(values),"median_ms":round(statistics.median(values),2),"p95_ms":round(values[max(0,(95*len(values)+99)//100-1)],2),"max_ms":round(values[-1],2)}
-    result={"workers":workers,"rounds":rounds,"duration_seconds":round(duration,2),"operations":len(observations),"errors":len(errors),"metrics":{k:stats([v for t,v in observations if t==k]) for k in ["lectura","actuacion","cobro"]},"rss_samples":len(memory),"rss_peak_kib":max((m["rss_kib"] for m in memory),default=None),"rss_first_kib":memory[0]["rss_kib"] if memory else None,"rss_last_kib":memory[-1]["rss_kib"] if memory else None}
+    result={"workers":workers,"rounds":rounds,"pause_seconds":pause,"duration_seconds":round(duration,2),"operations":len(observations),"errors":len(errors),"metrics":{k:stats([v for t,v in observations if t==k]) for k in ["lectura","actuacion","cobro"]},"rss_samples":len(memory),"rss_peak_kib":max((m["rss_kib"] for m in memory),default=None),"rss_first_kib":memory[0]["rss_kib"] if memory else None,"rss_last_kib":memory[-1]["rss_kib"] if memory else None}
     assert len(observations)==576
+    assert duration>=rounds*pause
     print("ENDURANCE:",json.dumps(result,ensure_ascii=False))
     return result
