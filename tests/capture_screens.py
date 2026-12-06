@@ -252,6 +252,12 @@ with tempfile.TemporaryDirectory() as data:
             narrow.locator("button").click()
             narrow.wait_for_load_state("networkidle")
             capture("44-panel-1280x720",narrow)
+            page.goto(url+"?p=assistant")
+            capture("45-asistente-configuracion")
+            submit("assistant","ai_prepare",dict(kind="Correo profesional",context="Cliente ficticio A: solicitar documentación contable de demostración sin datos identificativos.",anonymous=True))
+            capture("46-asistente-prompt")
+            submit("assistant","ai_save",dict(kind="Correo profesional",title="Solicitud documental de demostración",body="Estimado cliente: le solicitamos la documentación indicada para revisar el expediente de prueba. Gracias.",status="Revisado",anonymous=True,reviewed=True))
+            capture("47-asistente-borrador")
             browser.close()
     finally:
         server.terminate()
