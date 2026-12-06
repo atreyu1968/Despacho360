@@ -14,3 +14,17 @@ El ensayo de carga conserva 5.000 clientes y 10.000 expedientes, además del res
 Las capturas 74-selector-clientes.png y 75-selector-expedientes-cliente.png se generan con datos ficticios en CI. No se afirma que estén publicadas hasta verificarlo.
 
 La aplicación sigue siendo un piloto para datos ficticios. El trabajo no altera la emisión fiscal, ni valida integraciones externas. No se ha realizado todavía un ensayo prolongado de carga.
+
+## Resultados de carga verificados
+
+[Ejecución 47708371307](https://github.com/atreyu1968/Despacho360/actions/runs/47708371307): satisfactoria.
+
+| Pantalla | HTML anterior | HTML optimizado | Tiempo actual |
+|---|---:|---:|---:|
+| Expedientes | 311769 B | 40099 B | 7,9 ms |
+| Agenda | 292942 B | 21272 B | 6,6 ms |
+| Rentabilidad | 605758 B | 29248 B | 29,4 ms |
+| Economía | No medido | 19270 B | 8,7 ms |
+| Tareas | No medido | 17455 B | 10,7 ms |
+
+Se verificaron selección de cliente 5000, páginas sin solapamiento, conservación de selección, ámbito de cliente, respuesta con campos mínimos y rechazo de acceso anónimo. Se mantuvo una única reserva de ocho solicitudes concurrentes y un único cobro de dos simultáneos. Son mediciones puntuales de HTTP local en runner Ubuntu, no de navegador ni producción. Las pruebas nuevas de Chromium y sus capturas deben confirmarse por separado.
