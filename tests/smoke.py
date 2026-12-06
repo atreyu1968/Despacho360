@@ -224,6 +224,23 @@ with tempfile.TemporaryDirectory() as data:
             assert "Actividad del despacho" in post(admin,"home","login",password="Pilot-test-1234")
             assert "Actividad del despacho" in get(admin,"home")
             assert "OK: esquema" in subprocess.check_output(["php",str(ROOT/"public/index.php"),"health-check"],env=env,text=True)
+            # Corrections preserve original duration and prevent unsafe automatic merging.
+            assert "Registro actualizado" in post(admin,"services","service_edit",id="1",name="Consulta",duration="60",price="65,50")
+            assert "65,50" in get(admin,"services")
+            assert "Solicitud registrada" in post(public,"booking","public_book",time="15:00",**common,name="Cliente por verificar",email="cliente@example.invalid",phone="000000000",consent="yes")
+            import sqlite3
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                pending=db.execute("SELECT id FROM appointments WHERE contact_name='Cliente por verificar'").fetchone()[0]
+            assert "Existe una ficha con ese correo" in post(admin,"agenda","appointment_status",id=str(pending),status="Confirmada")
+            assert "Confirme que ha comprobado" in post(admin,"agenda","appointment_link",id=str(pending),client="1")
+            assert "Registro actualizado" in post(admin,"agenda","appointment_link",id=str(pending),client="1",verified="yes")
+            assert "Estado actualizado" in post(admin,"agenda","appointment_status",id=str(pending),status="Confirmada")
+            assert "Franja ocupada" in post(admin,"agenda","admin_reschedule",id=str(pending),staff="1",date=str(date),time="16:00",reason="Prueba",verified="yes")
+            assert "Registro actualizado" in post(admin,"agenda","admin_reschedule",id=str(pending),staff="2",date=str(date),time="10:00",reason="Cambio de profesional",verified="yes")
+            with sqlite3.connect(Path(data,"despacho.sqlite")) as db:
+                original=db.execute("SELECT status FROM appointments WHERE id=?",(pending,)).fetchone()[0]
+                new=db.execute("SELECT a.starts,a.ends,a.status,a.client_id FROM appointments a JOIN admin_reschedules r ON r.new_id=a.id WHERE r.old_id=?",(pending,)).fetchone()
+                assert original=="Cancelada" and new==(str(date)+" 10:00",str(date)+" 11:00","Confirmada",1)
             print("OK: authentication, clients, staff, services, cases, appointments, overlap, confirmation, cancellation and public privacy.")
         finally:
             server.terminate();server.wait(timeout=5)
