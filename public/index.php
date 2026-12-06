@@ -107,6 +107,7 @@ require_once __DIR__.'/vf_qr.php';
 require_once __DIR__.'/vf_soap.php';
 require_once __DIR__.'/vf_queue.php';
 vf_queue_schema();
+require_once __DIR__.'/readiness.php';
 $brand=brand_info();
 if(PHP_SAPI==='cli'){
  if(($argv[1]??'')==='health-check'){
@@ -124,7 +125,7 @@ if($admin&&(time()-(int)($_SESSION['admin_since']??0)>28800||time()-(int)($_SESS
 }
 if($admin)$_SESSION['admin_last']=time();
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
-$public=in_array($page,['booking','portal','team'],true);
+$public=in_array($page,['booking','portal','team','help'],true);
 $teamActor=team_identity();
 if($page==='vf-demo-pdf')vf_demo_pdf($admin);
 if($page==='vf-queue-xml')vf_queue_download($admin);
@@ -319,13 +320,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','procedures'=>'Plantillas de procedimientos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','fiscal'=>'Facturación · pruebas','fiscal-adjust'=>'Rectificaciones · pruebas','vf-technical'=>'VERI*FACTU · laboratorio','vf-queue'=>'Cola de remisión · pruebas','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','procedures'=>'Plantillas de procedimientos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','fiscal'=>'Facturación · pruebas','fiscal-adjust'=>'Rectificaciones · pruebas','vf-technical'=>'VERI*FACTU · laboratorio','vf-queue'=>'Cola de remisión · pruebas','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría','readiness'=>'Comprobar instalación','help'=>'Ayuda'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.25.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.26.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password').(mfa_info()['secret']!==''?field('code','Código de verificación (6 dígitos)'): '')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
+<?php elseif($page==='readiness'):?><?php render_readiness();?>
+<?php elseif($page==='help'):?><?php render_help($admin);?>
 <?php elseif($page==='security'):?><?php render_security();?>
 <?php elseif($page==='team'):?><?php render_team($teamActor);?>
 <?php elseif($page==='organization'):?><?php render_organization();?>
