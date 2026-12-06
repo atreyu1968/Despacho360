@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -89,10 +90,31 @@ with tempfile.TemporaryDirectory(prefix="despacho360-load-") as data:
                 try: get(admin,"home");break
                 except OSError:time.sleep(.1)
             assert "Actividad del despacho" in post(admin,"home","login",password="Synthetic-load-2026!")
-            for page in ["home","clients","clients&pg=2","cases","cases&pg=2","agenda","agenda&pg=2","agenda&date="+str(past),"reports","reports&pg=2","booking"]:
+            for page in ["home","clients","clients&pg=2","cases","cases&pg=2","agenda","agenda&pg=2","agenda&date="+str(past),"reports","reports&pg=2","finance","finance&pg=2","tasks","tasks&pg=2&duepg=2","booking"]:
                 body=timed(page,lambda page=page:get(admin,page))
                 assert b"Fatal error" not in body and b"Warning:" not in body,page
                 assert len(body)<4*1024*1024,(page,len(body))
+            # Bounded selector results and minimal response fields; selected option is retained.
+            def lookup(kind,**params):
+                return json.loads(get(admin,"lookup&"+urllib.parse.urlencode(dict(kind=kind,**params))))
+            first=lookup("clients")
+            assert len(first["items"])==30 and first["more"]
+            second=lookup("clients",pg=2)
+            assert not ({x["id"] for x in first["items"]}&{x["id"] for x in second["items"]})
+            chosen=lookup("clients",q="5000")
+            assert [int(x["id"]) for x in chosen["items"]]==[5000]
+            kept=lookup("clients",q="NO_EXISTE",selected=5000)
+            assert len(kept["items"])==1 and int(kept["items"][0]["id"])==5000
+            scoped=lookup("client-cases",client=1,selected=2)
+            assert {int(x["id"]) for x in scoped["items"]}=={1,5001}
+            assert all(set(x)=={"id","label"} for x in first["items"])
+            try:
+                get(browser(),"lookup&kind=clients")
+                raise AssertionError("Anonymous lookup was accessible")
+            except urllib.error.HTTPError as error:
+                assert error.code==403
+            for page in ["cases","agenda","reports","finance","tasks"]:
+                assert len(get(admin,page))<150000,(page,"HTML still oversized")
             cases=get(admin,"cases").decode()
             assert "10000 registros" in cases and "página 1 de 200" in cases
             assert len(re.findall(r'EXP-\d{6}',cases))==50
