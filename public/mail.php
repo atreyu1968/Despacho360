@@ -89,11 +89,11 @@ function mail_process(int $limit=10):int{
   }catch(Throwable $ex){$db->exec('ROLLBACK');throw $ex;}
   // A crash leaves En proceso for manual reconciliation; never retry an uncertain send automatically.
   $payload=['from'=>$cfg['from_name'].' <'.$cfg['from_email'].'>','to'=>[$r['recipient']],'subject'=>$r['subject'],'text'=>$r['body']];
-  $ch=curl_init('https://api.resend.com/emails');
-  curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>15,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Content-Type: application/json','Idempotency-Key: despacho360-'.hash('sha256',$r['event_key'].'|'.$r['created'])],CURLOPT_POSTFIELDS=>json_encode($payload,JSON_THROW_ON_ERROR)]);
-  $raw=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
+  $ch=curl_init('https://api.resend.com/emails');$raw='';
+  curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>15,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Content-Type: application/json','Idempotency-Key: despacho360-'.hash('sha256',$r['event_key'].'|'.$r['created'])],CURLOPT_POSTFIELDS=>json_encode($payload,JSON_THROW_ON_ERROR),CURLOPT_WRITEFUNCTION=>function($ch,$chunk)use(&$raw){if(strlen($raw)+strlen($chunk)>262144)return 0;$raw.=$chunk;return strlen($chunk);}]);
+  $received=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
   $response=is_string($raw)?json_decode($raw,true):null;
-  $ok=$http>=200&&$http<300&&is_string($response['id']??null);
+  $ok=$received!==false&&$http>=200&&$http<300&&is_string($response['id']??null)&&trim($response['id'])!==''&&strlen($response['id'])<=200;
   q('UPDATE mail_outbox SET status=?,provider_id=?,error=? WHERE id=?',[$ok?'Aceptado por Resend':'Revisar',$ok?$response['id']:null,$ok?null:'HTTP '.$http.'; comprobar en Resend antes de reenviar.',$r['id']]);
   $count++;
  }
