@@ -1,4 +1,4 @@
-# Despacho360 · v0.12.0 piloto
+# Despacho360 · v0.13.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -294,3 +294,21 @@ Pruebas y publicación de capturas pendientes de CI.
 - [Panel compacto 1280 × 720](docs/capturas/44-panel-1280x720.png)
 
 La publicación de estas capturas requiere una ejecución satisfactoria de CI. La aplicación continúa siendo un piloto para datos ficticios, sin facturación fiscal ni auditoría integral de seguridad.
+
+## Asistente de inteligencia artificial v0.13.0
+
+- Acceso administrativo desde Trabajo profesional → Asistente IA.
+- Siete tareas: correo profesional, resumen de expediente, propuesta de presupuesto, procedimientos y tareas, clasificación documental por descripción, informe de gestión y respuesta al cliente.
+- Modo sin API: prepara un prompt copiable; no realiza solicitudes externas. Se puede sustituir el texto por una respuesta revisada y guardar el borrador.
+- Modo API OpenAI opcional mediante Responses API, con modelo configurable, límite de salida de 256–4000 tokens y hasta diez solicitudes por hora y dirección IP. Desactivado inicialmente. No realiza reintentos automáticos ni llamadas a herramientas.
+- Requiere PHP cURL (`apt-get install php-curl` y reiniciar el servicio PHP-FPM correspondiente). Configure una clave de proyecto y un modelo disponible para su cuenta. La clave se guarda en `/var/lib/despacho360/openai.key` con permisos 0600 fuera de la raíz web; no se cifra en reposo ni se incluye en la copia SQLite. Puede retirarse desde la interfaz.
+- Solo contexto ficticio o anonimizado, introducido y confirmado manualmente. No se consultan automáticamente datos de clientes, archivos, expedientes ni comunicaciones. El envío externo requiere confirmación explícita de los datos y del posible coste de cada solicitud. `store:false` no garantiza ausencia de retención por el proveedor. Antes de usar datos reales, evaluar condiciones de tratamiento y protección de datos.
+- La biblioteca guarda únicamente borradores que el administrador decide guardar. El estado Revisado exige confirmación humana. No envía correos, no cambia expedientes, no crea facturas ni ejecuta instrucciones producidas por la IA.
+- Las pruebas usan claves ficticias y nunca realizan llamadas reales. La integración con API requiere validación con credenciales autorizadas. No se admiten proveedores compatibles alternativos en esta versión.
+
+### Capturas previstas
+- [Configuración del asistente](docs/capturas/45-asistente-configuracion.png)
+- [Preparación de prompt](docs/capturas/46-asistente-prompt.png)
+- [Borrador revisado](docs/capturas/47-asistente-borrador.png)
+
+La publicación depende de CI. La aplicación sigue siendo un piloto para datos ficticios.
