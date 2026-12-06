@@ -1,4 +1,4 @@
-# Despacho360 · v0.17.0 piloto
+# Despacho360 · v0.18.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -384,3 +384,17 @@ sudo bash /opt/despacho360/enable-pdf.sh
 - Las pruebas añadidas comprueban la aplicación única de plantillas, fechas, permisos y generación de PDF multipágina con caracteres españoles. La validación queda condicionada al resultado de GitHub Actions. Las nuevas capturas y la revisión visual de los PDF quedan pendientes.
 
 La aplicación sigue siendo un piloto para datos ficticios. Falta validar la instalación real, las integraciones externas, el ciclo completo de doble factor y los controles de seguridad y facturación antes de producción.
+
+## Operativa del personal v0.18.0
+
+- Profesional: registro de actuaciones y tiempo dedicado en expedientes asignados, avance de estado sin cierre, historial propio y tareas asignadas. Se comprueba la titularidad y el rol dentro de cada transacción.
+- Recepción: registro de citas de clientes existentes, confirmación de solicitudes vinculadas y cancelación de citas futuras, con verificación explícita de identidad y disponibilidad. Las solicitudes sin vincular y las reprogramaciones administrativas quedan reservadas al administrador.
+- Dirección: actividad por departamento e importes económicos internos agregados, sin acceso a registros privados.
+- [Manual del personal](docs/manual-personal.md).
+- Las capturas 32-personal-profesional y 32-personal-recepcion se regeneran. Se añaden las capturas pendientes de procedimientos y las imágenes de las primeras páginas de PDF reales:
+  - [Plantillas](docs/capturas/52-plantillas-procedimientos.png)
+  - [Expediente con procedimiento aplicado](docs/capturas/53-expediente-procedimiento.png)
+  - [Presupuesto PDF](docs/capturas/54-presupuesto-pdf.png)
+  - [Expediente PDF](docs/capturas/55-expediente-pdf.png)
+
+El desarrollo mantiene perfiles fijos de un único despacho. No habilita documentos privados ni administración general al personal. La suite y capturas nuevas quedan pendientes de CI. Las pruebas v0.17.0 de procedimientos y PDF pasaron.
