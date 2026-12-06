@@ -1,4 +1,4 @@
-# Despacho360 · v0.2.0 piloto
+# Despacho360 · v0.3.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -56,13 +56,13 @@ La prueba crea una base temporal e inicia el servidor local de PHP; no utiliza d
 
 ## Alcance y limitaciones
 
-Esta versión piloto es **monodespacho y monousuario administrador**. Se ha elegido PHP sin framework y SQLite para reducir dependencias iniciales. No es aún una aplicación apta para datos personales reales ni para exposición pública. Dispone de calendario gráfico diario, semanal y mensual; no hay disponibilidad individual, edición de fichas, deduplicación, expiración automática de pendientes, portal privado del cliente, archivos, facturación, Resend, roles, MFA, multiempresa ni integración de calendarios. El aviso de privacidad es provisional. La limitación de intentos por IP requiere ajuste para un proxy inverso. Antes de Cloudflare o producción deben validarse HTTPS, cookies seguras, políticas de privacidad, permisos, retención y seguridad. El instalador no habilita HTTPS por sí solo.
+Esta versión piloto es **monodespacho y monousuario administrador**. Se ha elegido PHP sin framework y SQLite para reducir dependencias iniciales. No es aún una aplicación apta para datos personales reales ni para exposición pública. Dispone de calendario gráfico diario, semanal y mensual; incluye disponibilidad individual, hasta dos franjas diarias y bloqueos; no hay edición de fichas, deduplicación, expiración automática de pendientes, portal privado del cliente, archivos, facturación, Resend, roles, MFA, multiempresa ni integración de calendarios. El aviso de privacidad es provisional. La limitación de intentos por IP requiere ajuste para un proxy inverso. Antes de Cloudflare o producción deben validarse HTTPS, cookies seguras, políticas de privacidad, permisos, retención y seguridad. El instalador no habilita HTTPS por sí solo.
 
 La prueba de integración se proporciona para ejecución local; su presencia no acredita que se haya ejecutado. Se recomienda probar en un contenedor dedicado.
 
 ## Próximos hitos
 
-Horarios y disponibilidad por profesional, edición y búsqueda, permisos, expediente documental, notificaciones Resend y portal privado. Facturación e IGIC sujetos a verificación normativa.
+Edición y búsqueda, permisos, expediente documental, notificaciones Resend y portal privado. Facturación e IGIC sujetos a verificación normativa.
 
 ## Galería de pantallas reales
 
@@ -102,3 +102,12 @@ Diseño propio inspirado en las pantallas públicas de [SuDespacho.net](https://
 - [Calendario diario](docs/capturas/11-calendario-day.png)
 - [Calendario semanal](docs/capturas/11-calendario-week.png)
 - [Calendario mensual](docs/capturas/11-calendario-month.png)
+
+## Disponibilidad v0.3.0
+
+Cada profesional comienza con un horario de lunes a viernes de 09:00 a 17:00. El administrador puede configurar dos franjas por día, días no laborables y bloqueos por vacaciones, formación, reuniones, festivos o ausencia. Las modificaciones que invaliden citas activas se rechazan. El portal público permite consultar horas libres por servicio, profesional y fecha; la disponibilidad se verifica nuevamente dentro de la transacción de reserva.
+
+- [Horario y bloqueos](docs/capturas/12-disponibilidad.png)
+- [Horas libres en el portal](docs/capturas/13-horas-libres.png)
+
+Las capturas se publican tras una ejecución correcta de las pruebas. Pendiente: reprogramación directa, servicios específicos por profesional, festivos automáticos y avisos de Resend.
