@@ -23,10 +23,12 @@ function render_calendar():void{
  for($i=0;$i<$count;$i++){
   $d=$first->modify("+$i days");$key=$d->format('Y-m-d');
   echo '<div class="calendar-day '.($key===date('Y-m-d')?'today ':'').($view==='month'&&$d->format('m')!==$anchor->format('m')?'outside':'').'"><a class="day-head" href="'.e(calendar_url('day',$d,$staff)).'">'.e($names[(int)$d->format('N')-1].' '.$d->format('d')).'</a>';
-  foreach($days[$key]??[] as $a){
+  $dayEvents=$days[$key]??[];
+  foreach(array_slice($dayEvents,0,20) as $a){
    $color=(int)$a['staff_id']%6;
-   echo '<a class="cal-event staff-'.$color.($a['status']==='Pendiente'?' pending':'').'" href="#cita-'.e($a['id']).'"><strong>'.e(substr($a['starts'],11).'–'.substr($a['ends'],11)).'</strong><span>'.e($a['service']).'</span><small>'.e($a['client']).' · '.e($a['staff']).'</small><small>'.e($a['status']).'</small></a>';
+   echo '<a class="cal-event staff-'.$color.($a['status']==='Pendiente'?' pending':'').'" href="'.e(calendar_url($view,$anchor,$staff).'&appointment='.$a['id']).'#cita-'.e($a['id']).'"><strong>'.e(substr($a['starts'],11).'–'.substr($a['ends'],11)).'</strong><span>'.e($a['service']).'</span><small>'.e($a['client']).' · '.e($a['staff']).'</small><small>'.e($a['status']).'</small></a>';
   }
+  if(count($dayEvents)>20)echo '<a class="cal-tab" href="'.e(calendar_url('day',$d,$staff).'&date='.$key).'#agenda-list">Ver todas las '.e(count($dayEvents)).' citas</a>';
   if(empty($days[$key]))echo '<small class="calendar-empty">Sin citas</small>';
   echo '</div>';
  }
