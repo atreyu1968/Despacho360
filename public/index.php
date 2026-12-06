@@ -110,6 +110,8 @@ require_once __DIR__.'/vf_qr.php';
 require_once __DIR__.'/vf_soap.php';
 require_once __DIR__.'/vf_queue.php';
 vf_queue_schema();
+require_once __DIR__.'/vf_review.php';
+vf_review_schema();
 require_once __DIR__.'/readiness.php';
 require_once __DIR__.'/performance.php';
 performance_schema();
@@ -177,6 +179,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='logout'){audit('logout');$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
+   case 'vf_lab_review':
+    vf_review_action();
    case 'vf_queue_add':
    case 'vf_queue_run':
     vf_queue_action($action);
