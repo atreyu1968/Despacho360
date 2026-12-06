@@ -2,6 +2,7 @@
 require __DIR__.'/../public/vf_technical.php';
 require __DIR__.'/../public/vf_xml.php';
 require __DIR__.'/../public/vf_soap.php';
+require __DIR__.'/../public/vf_review.php';
 function verify(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);}
 verify(str_contains(vf_soap_wrap(),'<s:Body><sfLR:RegFactuSistemaFacturacion'),'SOAP envelope');
 foreach(['correct'=>'Correcto','mixed'=>'ParcialmenteCorrecto','rejected'=>'Incorrecto','duplicate'=>'ParcialmenteCorrecto','server'=>'Fallo servidor','client'=>'Fallo cliente o desconocido','timeout'=>'Sin respuesta'] as $scenario=>$state){
@@ -19,4 +20,7 @@ foreach(['<unexpected/>',str_replace('SIM-XML-000001','OTHER',$correct),str_repl
  $rejected=false;try{vf_soap_parse($bad);}catch(RuntimeException $ex){$rejected=true;}
  verify($rejected,'unexpected response was accepted');
 }
+verify(array_column(vf_review_lines($m),'classification')===['Aceptado en simulación','Aceptado con incidencias','Rechazado'],'review mixed');
+verify(vf_review_lines($d)[0]['classification']==='Contrastar duplicado','duplicate not automatically accepted');
+verify(vf_review_lines(vf_soap_parse(''))===[],'timeout not reviewable');
 echo "OK: SOAP fixture, response correlation, partial acceptance, duplicate, faults and malformed responses.\n";
