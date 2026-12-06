@@ -88,6 +88,32 @@ with tempfile.TemporaryDirectory() as data:
                 page.goto(url+"?p=clients&id=1&tab="+tab)
                 assert page.locator(".crm-hero").count()==1
                 capture("14-crm-"+tab)
+            submit("cases&id=1","task_add",dict(title="Comprobar documentación",staff=1,due=day,priority="Alta"))
+            submit("cases&id=1","action_add",dict(title="Revisión inicial del expediente",staff=1,minutes="35",notes="Actuación ficticia para documentación."))
+            submit("documents&client=1","request_add",dict(case_id=1,title="Certificado pendiente",due=day))
+            page.goto(url+"?p=documents&client=1")
+            upload=page.locator("form").filter(has=page.locator('input[name="action"][value="doc_add"]'))
+            upload.locator('[name="title"]').fill("Documento de demostración")
+            upload.locator('[name="case_id"]').select_option("1")
+            import base64
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf5sAAAAASUVORK5CYII=")
+            upload.locator('[name="file"]').set_input_files({"name":"demo.png","mimeType":"image/png","buffer":png})
+            upload.locator("button").click()
+            page.wait_for_load_state("networkidle")
+            assert not page.locator(".message.error").count(), page.locator("body").inner_text()
+            assert "Versión 1" in page.locator("body").inner_text()
+            assert ctx.request.get(url+"?p=download&version=1").body()==png
+            assert public.context.request.get(url+"?p=download&version=1").status==403
+            page.locator("summary").filter(has_text="Subir nueva versión").click()
+            version=page.locator("form").filter(has=page.locator('input[name="action"][value="doc_version"]'))
+            version.locator('[name="file"]').set_input_files({"name":"demo-v2.png","mimeType":"image/png","buffer":png})
+            version.locator("button").click()
+            page.wait_for_load_state("networkidle")
+            assert "Versión 2" in page.locator("body").inner_text()
+            capture("15-archivo-documental")
+            for section,name in [("cases&id=1","16-expediente-detalle"),("tasks","17-tareas-plazos"),("clients&id=1&tab=documents","18-crm-documentos")]:
+                page.goto(url+"?p="+section)
+                capture(name)
             browser.close()
     finally:
         server.terminate()
