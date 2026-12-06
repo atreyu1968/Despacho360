@@ -282,6 +282,15 @@ with tempfile.TemporaryDirectory() as data:
                     document=Path(folder)/"demo.pdf"
                     document.write_bytes(response.body())
                     subprocess.run(["pdftoppm","-f","1","-l","1","-r","120","-png","-singlefile",str(document),str(output/name)],check=True,timeout=30)
+            page.goto(url+"?p=reports")
+            capture("56-informes-excel")
+            for route,name in [("contract-pdf&id=1","57-contrato-pdf"),("margin-pdf","58-rentabilidad-pdf"),("payment-pdf&id=1","59-cobro-pdf")]:
+                response=ctx.request.get(url+"?p="+route,timeout=30000)
+                assert response.ok and response.body().startswith(b"%PDF-")
+                with tempfile.TemporaryDirectory() as folder:
+                    document=Path(folder)/"demo.pdf"
+                    document.write_bytes(response.body())
+                    subprocess.run(["pdftoppm","-f","1","-l","1","-r","120","-png","-singlefile",str(document),str(output/name)],check=True,timeout=30)
             browser.close()
     finally:
         server.terminate()
