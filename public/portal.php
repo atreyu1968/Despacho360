@@ -76,7 +76,7 @@ function portal_password(int $client):never{
 }
 function render_portal_admin():void{
  $client=filter_var($_GET['client']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:0;
- echo '<h1>Portal de clientes · Administración</h1><section><h2>Seleccionar cliente</h2><form method="get"><input type="hidden" name="p" value="portal-admin">'.selectField('client','Cliente',options(rows('SELECT id,name FROM clients ORDER BY name'),'name',(int)$client)).'<button>Abrir</button></form></section>';
+ echo '<h1>Portal de clientes · Administración</h1><section><h2>Seleccionar cliente</h2><form method="get"><input type="hidden" name="p" value="portal-admin">'.lookup_field('client','Cliente','clients',(int)$client).'<button>Abrir</button></form></section>';
  if(!$client)return;
  $c=q('SELECT id,name,email FROM clients WHERE id=?',[$client])->fetch();if(!$c)return;
  $a=q('SELECT * FROM portal_accounts WHERE client_id=?',[$client])->fetch();
