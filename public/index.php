@@ -89,6 +89,8 @@ require_once __DIR__.'/assistant.php';
 assistant_schema();
 require_once __DIR__.'/corrections.php';
 corrections_schema();
+require_once __DIR__.'/security.php';
+security_schema();
 $brand=brand_info();
 if(PHP_SAPI==='cli'){
  if(($argv[1]??'')==='health-check'){
@@ -100,6 +102,7 @@ if(PHP_SAPI==='cli'){
 }
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 $admin=($_SESSION['admin']??false)===true;
+if($admin&&(int)mfa_info()['revision']!==(int)($_SESSION['mfa_revision']??1)){$_SESSION=['epoch'=>session_epoch()];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;}
 if($admin&&(time()-(int)($_SESSION['admin_since']??0)>28800||time()-(int)($_SESSION['admin_last']??0)>1800)){
  $_SESSION=['epoch'=>session_epoch()];session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));$admin=false;
 }
@@ -122,7 +125,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='login'){
    throttle('login',10,900);
    if(!password_verify(req('password',1024),$hash))throw new RuntimeException('Credenciales incorrectas.');
-   session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch()];$_SESSION['admin']=true;$_SESSION['admin_since']=time();$_SESSION['admin_last']=time();$_SESSION['csrf']=bin2hex(random_bytes(32));audit('login');redirect('home');
+   $mfaRevision=mfa_login(val('code',6));
+   session_regenerate_id(true);$_SESSION=['epoch'=>session_epoch(),'mfa_revision'=>$mfaRevision];$_SESSION['admin']=true;$_SESSION['admin_since']=time();$_SESSION['admin_last']=time();$_SESSION['csrf']=bin2hex(random_bytes(32));audit('login');redirect('home');
   }
   if($action==='team_login')team_login();
   if($action==='team_logout'&&$teamActor)team_logout();
@@ -135,6 +139,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='logout'){$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
+   case 'mfa_prepare':
+   case 'mfa_enable':
+   case 'mfa_disable':
+    security_action($action);
    case 'service_edit':
    case 'appointment_link':
    case 'admin_reschedule':
@@ -268,13 +276,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','assistant'=>'Asistente IA','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','security'=>'Seguridad','audit'=>'Auditoría'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
 ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
 <?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.15.0</span></header><main>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.16.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
-<?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
+<?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password').(mfa_info()['secret']!==''?field('code','Código de verificación (6 dígitos)'): '')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
+<?php elseif($page==='security'):?><?php render_security();?>
 <?php elseif($page==='team'):?><?php render_team($teamActor);?>
 <?php elseif($page==='organization'):?><?php render_organization();?>
 <?php elseif($page==='portal'):?><?php render_portal($portalClient);?>
