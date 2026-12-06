@@ -1,4 +1,4 @@
-# Despacho360 · v0.16.0 piloto
+# Despacho360 · v0.17.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -368,3 +368,19 @@ Pruebas funcionales y capturas condicionadas a CI. No se ha realizado una prueba
 - [Captura de seguridad](docs/capturas/50-seguridad.png) y [exportaciones](docs/capturas/51-exportacion-informes.png), pendientes de CI.
 
 La prueba unitaria de TOTP utiliza un vector público y comprueba el rechazo de repetición. Las pruebas HTTP completas de alta y acceso TOTP, el funcionamiento real de ClamAV y los temporizadores systemd quedan pendientes de validación. No utilizar datos reales ni emitir facturas fiscales hasta completar los requisitos de producción.
+
+## Plantillas de procedimientos y PDF v0.17.0
+
+- Biblioteca de plantillas reutilizables con tareas y solicitudes de documentación, prioridades y vencimientos relativos a una fecha base.
+- Desde un expediente abierto puede seleccionar una plantilla y confirmar la generación. Las tareas se asignan al responsable del expediente, las solicitudes se vinculan al cliente correspondiente y la aplicación impide aplicar dos veces la misma plantilla al mismo expediente.
+- Los plazos son días naturales de organización interna, no vencimientos legales. Las solicitudes generadas no envían correo automáticamente.
+- Las plantillas archivadas no pueden aplicarse a nuevos expedientes. Los cambios no modifican tareas y solicitudes ya generadas.
+- Descarga directa de PDF de presupuestos, borradores económicos y fichas de expedientes con tareas, mediante un renderizador local ReportLab. No se envían datos a servicios externos. La exportación queda restringida al administrador.
+- Para habilitar el motor PDF en Ubuntu:
+```bash
+sudo bash /opt/despacho360/enable-pdf.sh
+```
+- Los PDF económicos llevan una advertencia visible de documento interno de prueba sin validez como factura fiscal. No incluyen firma electrónica, facturación fiscal ni VERI*FACTU.
+- Las pruebas añadidas comprueban la aplicación única de plantillas, fechas, permisos y generación de PDF multipágina con caracteres españoles. La validación queda condicionada al resultado de GitHub Actions. Las nuevas capturas y la revisión visual de los PDF quedan pendientes.
+
+La aplicación sigue siendo un piloto para datos ficticios. Falta validar la instalación real, las integraciones externas, el ciclo completo de doble factor y los controles de seguridad y facturación antes de producción.
