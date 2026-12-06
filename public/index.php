@@ -72,12 +72,16 @@ require_once __DIR__.'/selfservice.php';
 selfservice_schema();
 require_once __DIR__.'/recurring.php';
 recurring_schema();
+require_once __DIR__.'/brand.php';
+brand_schema();
+$brand=brand_info();
 if(PHP_SAPI==='cli'&&($argv[1]??'')==='mail-worker'){echo 'Procesados: '.mail_process().PHP_EOL;exit;}
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 $admin=($_SESSION['admin']??false)===true;
 $page=is_string($_GET['p']??null)?$_GET['p']:'home';
 $public=in_array($page,['booking','portal','team'],true);
 $teamActor=team_identity();
+if($page==='brand-logo')brand_logo();
 if($page==='team-photo')team_photo_download($admin,$teamActor);
 $portalClient=portal_identity();
 if($page==='portal-upload-download')portal_upload_download($admin);
@@ -105,6 +109,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='logout'){$_SESSION=[];session_destroy();redirect('home');}
   $id=null;$target=$page;
   switch($action){
+   case 'brand_save':
+   case 'brand_logo':
+   case 'brand_remove':
+    brand_action($action);
    case 'contract_new':
    case 'contract_status':
    case 'contract_generate':
@@ -218,11 +226,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  catch(RuntimeException $ex){$error=$ex->getMessage();}
 }
 if(!$admin&&!$public)$page='login';
-$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','audit'=>'Auditoría'];
+$nav=['home'=>'Resumen','agenda'=>'Agenda y citas','availability'=>'Disponibilidad','clients'=>'Clientes','staff'=>'Profesionales','organization'=>'Organización','branding'=>'Identidad corporativa','services'=>'Servicios','cases'=>'Expedientes','tasks'=>'Tareas y plazos','documents'=>'Documentos','mail'=>'Comunicaciones','finance'=>'Gestión económica','contracts'=>'Contratos e igualas','reports'=>'Informes de dirección','portal-admin'=>'Portal clientes','audit'=>'Auditoría'];
 if($admin&&!$public&&!isset($nav[$page]))$page='home';
-?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Despacho360</title><link rel="stylesheet" href="style.css"></head><body>
-<?php if($admin&&!$public):?><aside><a class="brand" href="?p=home">D<span>360</span> <small>DESPACHO</small></a><p class="side-label">ESPACIO DE TRABAJO</p><?php foreach($nav as $k=>$label):?><a class="<?= $page===$k?'active':'' ?>" href="?p=<?=e($k)?>"><?=e($label)?></a><?php endforeach;?><a href="?p=booking">Portal de reservas ↗</a><?=form('logout')?><button class="logout">Cerrar sesión</button></form></aside><?php endif;?>
-<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><strong>Despacho360</strong><span>Gestión profesional · v0.11.0</span></header><main>
+?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=e($brand['commercial_name'])?> · Despacho360</title><link rel="stylesheet" href="style.css"></head><body class="palette-<?=e($brand['palette'])?>">
+<?php if($admin&&!$public)render_navigation($nav,$page,$brand);?>
+<div class="<?= $admin&&!$public?'workspace':'public' ?>"><header><div class="header-brand"><?php if($brand['has_logo']):?><img src="?p=brand-logo" alt=""><?php endif;?><strong><?=e($brand['commercial_name'])?></strong></div><span><?=e($brand['tagline'])?> · v0.12.0</span></header><main>
 <?php if($error):?><div class="message error"><?=e($error)?></div><?php endif;if($notice):?><div class="message"><?=e($notice)?></div><?php endif;?>
 <?php if($page==='login'):?><section class="auth"><span class="eyebrow">ACCESO PROFESIONAL</span><h1>Bienvenido a Despacho360</h1><p>Acceda al espacio privado de gestión.</p><?=form('login').field('password','Contraseña','password')?><button>Entrar</button></form><p><a href="?p=booking">Solicitar una cita</a> · <a href="?p=portal">Portal del cliente</a> · <a href="?p=team">Acceso del personal</a></p></section>
 <?php elseif($page==='team'):?><?php render_team($teamActor);?>
@@ -231,7 +239,8 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='portal-admin'):?><?php render_portal_admin();?>
 <?php elseif($page==='booking'):?><?php render_free_slots();?><section class="auth" id="booking-form"><span class="eyebrow">ATENCIÓN AL CLIENTE</span><h1>Solicite una cita</h1><p>La reserva queda pendiente de confirmación por el despacho. Consulte las horas libres según el profesional y el servicio (hora canaria).</p>
 <?=form('public_book').($portalClient?'<p>La solicitud se vinculará a su cuenta privada.</p>':field('name','Nombre y apellidos').field('email','Correo electrónico','email').field('phone','Teléfono','tel')).selectField('service','Servicio',options(rows('SELECT * FROM services ORDER BY name'),'name',(int)($_GET['service']??0))).selectField('staff','Profesional',options(rows('SELECT * FROM staff ORDER BY name'),'name',(int)($_GET['staff']??0))).field('date','Fecha','date',true,is_string($_GET['date']??null)?$_GET['date']:'').field('time','Hora (intervalos de 15 minutos)','time',true,is_string($_GET['time']??null)?$_GET['time']:'').selectField('mode','Modalidad',enums(['Presencial','Telefónica','Videollamada']))?><label class="check"><input type="checkbox" name="consent" value="yes" required> He leído el aviso: los datos se emplean para tramitar mi solicitud de cita.</label><button>Solicitar cita</button></form><p class="muted">Versión piloto: no introduzca datos personales reales hasta que el despacho publique su información de privacidad completa.</p><a href="?p=home">Acceso profesional</a></section>
-<?php elseif($page==='home'):?><span class="eyebrow">PANEL DE CONTROL</span><h1>Actividad del despacho</h1><p class="muted"><?=e(date('d/m/Y'))?> · Hora de Canarias</p><div class="metrics"><?php foreach(['Citas de hoy'=>["SELECT count(*) FROM appointments WHERE substr(starts,1,10)=? AND status IN ('Pendiente','Confirmada')",[date('Y-m-d')]],'Clientes'=>['SELECT count(*) FROM clients',[]],'Expedientes abiertos'=>["SELECT count(*) FROM cases WHERE status<>'Cerrado'",[]],'Reservas pendientes'=>["SELECT count(*) FROM appointments WHERE status='Pendiente'",[]]] as $label=>$cfg):?><article><small><?=e($label)?></small><strong><?=e(q($cfg[0],$cfg[1])->fetchColumn())?></strong></article><?php endforeach;?></div><section><h2>Próximas citas</h2><?php table(['Fecha','Cliente','Servicio','Estado'],rows("SELECT a.starts,coalesce(c.name,a.contact_name),s.name,a.status FROM appointments a LEFT JOIN clients c ON c.id=a.client_id JOIN services s ON s.id=a.service_id WHERE a.starts>=? AND a.status IN ('Pendiente','Confirmada') ORDER BY a.starts LIMIT 10",[date('Y-m-d H:i')]));?><a class="button" href="?p=agenda">Abrir agenda</a></section>
+<?php elseif($page==='home'):?><?php render_dashboard();?>
+<?php elseif($page==='branding'):?><?php render_branding();?>
 <?php elseif($page==='clients'):?><?php render_crm();?>
 <?php elseif($page==='staff'):?><?php render_team_admin();?>
 <?php elseif($page==='services'):?><h1>Catálogo de servicios</h1><section><h2>Nuevo servicio</h2><?=form('service').field('name','Denominación').field('duration','Duración en minutos (múltiplo de 15)','number',true,'45').field('price','Tarifa orientativa en euros (usar punto decimal)','text',true,'0')?><button>Guardar servicio</button></form></section><section><?php table(['ID','Servicio','Minutos','Tarifa (€)'],rows("SELECT id,name,duration,printf('%.2f',price_cents/100.0) FROM services ORDER BY name"));?></section>
@@ -246,4 +255,4 @@ if($admin&&!$public&&!isset($nav[$page]))$page='home';
 <?php elseif($page==='availability'):?><h1>Disponibilidad de profesionales</h1><?php render_availability();?>
 <?php elseif($page==='agenda'):?><h1>Agenda y citas</h1><?php require_once __DIR__.'/calendar.php'; render_calendar();?><section><h2>Nueva cita</h2><?=form('book').selectField('client','Cliente',options(rows('SELECT * FROM clients ORDER BY name'),'name',(int)(is_scalar($_GET['client']??null)?$_GET['client']:0))).selectField('staff','Profesional',options(rows('SELECT * FROM staff ORDER BY name'))).selectField('service','Servicio',options(rows('SELECT * FROM services ORDER BY name'))).field('date','Fecha','date',true,date('Y-m-d')).field('time','Hora','time').selectField('mode','Modalidad',enums(['Presencial','Telefónica','Videollamada']))?><button>Registrar cita</button></form></section><section><h2>Agenda cronológica</h2><form method="get" class="filter"><input type="hidden" name="p" value="agenda"><?=field('date','Filtrar por día','date',false,is_string($_GET['date']??null)?$_GET['date']:'')?><button>Filtrar</button><a href="?p=agenda">Ver todas</a></form><?php $filter=is_string($_GET['date']??null)&&day($_GET['date'])?$_GET['date']:null;foreach(rows('SELECT a.*,coalesce(c.name,a.contact_name) client,s.name service,t.name staff FROM appointments a LEFT JOIN clients c ON c.id=a.client_id JOIN services s ON s.id=a.service_id JOIN staff t ON t.id=a.staff_id '.($filter?'WHERE substr(a.starts,1,10)=? ':'').'ORDER BY a.starts DESC',$filter?[$filter]:[]) as $r):?><article class="record" id="cita-<?=e($r['id'])?>"><strong><?=e($r['starts'])?> – <?=e(substr($r['ends'],11))?> · <?=e($r['service'])?></strong><p><?=e($r['client'])?> · <?=e($r['staff'])?> · <?=e($r['mode'])?> · <b><?=e($r['status'])?></b></p><?php if(!$r['client_id']):?><p><?=e($r['contact_email'])?> · <?=e($r['contact_phone'])?></p><?php endif;if(in_array($r['status'],['Pendiente','Confirmada'],true)):?><?=form('appointment_status')?><input type="hidden" name="id" value="<?=e($r['id'])?>"><?=selectField('status','Cambiar estado',enums(['Confirmada','Cancelada','Realizada','No presentada']))?><button>Actualizar cita</button></form><?php endif;?></article><?php endforeach;?></section>
 <?php elseif($page==='audit'):?><h1>Registro de actividad</h1><section><?php table(['Fecha','Acción','Entidad','Registro'],rows('SELECT at,action,entity,entity_id FROM audit ORDER BY id DESC LIMIT 200'));?></section><?php endif;?>
-</main><footer>Despacho360 · Versión piloto 0.11.0</footer></div></body></html>
+</main><footer>Despacho360 · Versión piloto 0.12.0</footer></div></body></html>
