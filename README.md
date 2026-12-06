@@ -1,18 +1,18 @@
-# Despacho360 · v0.25.0 piloto
+# Despacho360 · v0.26.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
-## Funciones disponibles
+## Funciones disponibles (v0.26.0)
 
-- Acceso de administrador con contraseña protegida mediante hash y sesiones.
-- Directorios: alta de clientes, profesionales y servicios.
-- Expedientes vinculados a cliente y profesional, notas, vencimiento y estados.
-- Agenda gráfica diaria, semanal y mensual con filtros por profesional y agenda cronológica filtrable por fecha; citas internas y solicitudes públicas.
-- Duración por servicio, modalidades presencial, telefónica y videollamada (registro, no integración de vídeo).
-- Validación de horario provisional L–V 09:00–17:00 y reservas hasta 90 días.
-- Protección contra solapamientos por profesional mediante transacción SQLite.
-- Confirmación y cancelación de solicitudes; la confirmación crea una ficha de cliente.
-- Panel de indicadores y registro de actividad.
+- CRM: fichas de clientes, contactos, interacciones, expedientes y archivo documental con versiones.
+- Agenda gráfica diaria, semanal y mensual, disponibilidad individual, bloqueos, reservas públicas y reprogramación.
+- Personal: perfiles Profesional, Recepción y Dirección con permisos fijos, fotografías y registro de actuaciones.
+- Portal privado: citas, expedientes, documentos compartidos, entregas para revisión y decisiones sobre presupuestos.
+- Presupuestos, borradores económicos, cobros internos, contratos e igualas, margen estimado e informes CSV, XLSX y PDF.
+- Resend opcional y asistente IA opcional (modo sin API o OpenAI), con configuración administrativa.
+- Identidad corporativa, tareas, plantillas reutilizables, auditoría, TOTP administrativo opcional, copias y antivirus opcional.
+- Laboratorio fiscal: simulaciones IGIC/IVA, rectificaciones, vectores de huella, XML sintético validado estructuralmente, cola SOAP simulada y PDF con QR no tributario. **No emite facturas fiscales ni transmite registros a AEAT.**
+- Ayuda integrada y diagnóstico de instalación.
 
 ## Instalación piloto en Ubuntu LTS
 
@@ -54,15 +54,24 @@ La prueba crea una base temporal e inicia el servidor local de PHP; no utiliza d
 4. Confirmar o cancelar la solicitud desde la agenda.
 5. Abrir un expediente y cambiar su estado.
 
-## Alcance y limitaciones
+## Alcance actual y límites
 
-Esta versión piloto es **monodespacho y monousuario administrador**. Se ha elegido PHP sin framework y SQLite para reducir dependencias iniciales. No es aún una aplicación apta para datos personales reales ni para exposición pública. Dispone de calendario gráfico diario, semanal y mensual; incluye disponibilidad individual, hasta dos franjas diarias y bloqueos; no hay edición de fichas, deduplicación, expiración automática de pendientes, portal privado del cliente, archivos, facturación, Resend, roles, MFA, multiempresa ni integración de calendarios. El aviso de privacidad es provisional. La limitación de intentos por IP requiere ajuste para un proxy inverso. Antes de Cloudflare o producción deben validarse HTTPS, cookies seguras, políticas de privacidad, permisos, retención y seguridad. El instalador no habilita HTTPS por sí solo.
+Piloto de un único despacho con administrador y cuentas individuales de personal y clientes. PHP sin framework y SQLite. No es apto todavía para datos personales reales ni exposición pública. No hay base de datos multiempresa compartida, editor de permisos arbitrarios, MFA para personal/clientes ni integración de calendarios externos. Facturación fiscal y B2B pendientes; el laboratorio no sustituye un sistema de facturación conforme.
 
-La prueba de integración se proporciona para ejecución local; su presencia no acredita que se haya ejecutado. Se recomienda probar en un contenedor dedicado.
+La instalación nueva incluye los motores PDF, QR y XLSX, pero no activa ClamAV, Resend, IA ni copias programadas automáticamente. Se requiere revisión independiente de seguridad, HTTPS y cookies Secure, privacidad y retención, gestión de credenciales, copias externas cifradas y prueba real de las integraciones. Consulte el diagnóstico administrativo y las guías. El instalador no configura un túnel Cloudflare ni habilita HTTPS por sí solo.
 
-## Próximos hitos
+## Documentación de usuario
 
-Edición y búsqueda, permisos, expediente documental, notificaciones Resend y portal privado. Facturación e IGIC sujetos a verificación normativa.
+- [Manual de administración](docs/manual-administracion.md)
+- [Manual del personal](docs/manual-personal.md)
+- [Manual del cliente](docs/manual-cliente.md)
+- [Guía operativa de instalación y seguridad](docs/guia-operativa-seguridad.md)
+- [Galería de capturas reales](docs/capturas/)
+- [Hoja de ruta fiscal](docs/hoja-ruta-facturacion-fiscal.md)
+
+## Historial de desarrollo
+
+Los apartados siguientes son notas históricas por versión. Sus limitaciones y resultados pendientes corresponden al momento de cada entrega; consulte las notas más recientes y GitHub Actions para el estado actual.
 
 ## Galería de pantallas reales
 
@@ -499,3 +508,12 @@ La ejecución XSD 47703837098 de v0.23.0 fue satisfactoria. Las nuevas pruebas d
 - Capturas previstas: [laboratorio QR](docs/capturas/69-verifactu-qr-laboratorio.png) y [PDF de demostración](docs/capturas/70-documento-fiscal-demo.png).
 
 La ejecución 47704413973 de v0.24.0 concluyó satisfactoriamente. La v0.25.0 queda pendiente de confirmación de CI y de inspección visual. No hay cliente de red, certificado privado almacenado, cotejo real ni emisión fiscal.
+
+## Preparación de instalación y manuales — v0.26.0
+
+- Instalación nueva con PDF, QR y XLSX incluidos, comprobación HTTP de Nginx/PHP-FPM y protección contra sobrescritura de directorios existentes. Opción de origen local de confianza para pruebas reproducibles; la instalación normal usa GitHub.
+- Diagnóstico administrativo de capacidades locales y ayuda integrada para personal y clientes. No acredita ejecución de ClamAV, seguridad ni funcionamiento externo.
+- Manuales de administración y cliente publicados; revisión de la introducción del README para reflejar las funciones actuales.
+- Flujo independiente `deployment.yml`: prueba en runner desechable Ubuntu 24.04 de instalación real, acceso HTTP, creación de cliente, descarga PDF/XLSX, actualización fast-forward, copia y restauración con revocación de sesiones. No ejecutar el ensayo destructivo en una instalación existente. El resultado depende de CI.
+- La conexión real a AEAT, el tratamiento de datos reales y la emisión fiscal permanecen bloqueados. Faltan credenciales autorizadas, validación externa y revisión normativa/técnica; no subir secretos al repositorio.
+
