@@ -1,4 +1,4 @@
-# Despacho360 · v0.20.0 piloto
+# Despacho360 · v0.21.0 piloto
 
 Sistema propio de gestión de despachos profesionales. Interfaz en castellano, adaptable a móviles y con zona horaria Atlantic/Canary.
 
@@ -439,3 +439,18 @@ La ejecución anterior de v0.18.0 fue cancelada por la concurrencia de nuevos co
 La ejecución 47701340809 falló en una descarga XLSX con HTTP 503. Se corrigieron las columnas SQL con nombres repetidos en los informes de agenda y tareas y se añadió información diagnóstica en las pruebas. La suite acumulada deberá confirmar que todas las exportaciones funcionan.
 
 Las nuevas comprobaciones de simulación quedan pendientes del resultado de CI. Las capturas nuevas del laboratorio no se han incorporado todavía. La aplicación sigue siendo un piloto para datos ficticios.
+
+## Rectificaciones y anulaciones simuladas v0.21.0
+
+- Laboratorio de ajustes independiente: rectificación por diferencias (variación con signo), rectificación por sustitución (importes corregidos completos) y anulación experimental de registro. No confunde una anulación de registro con un abono o una rectificación económica.
+- Conserva la instantánea original; los ajustes tienen identificador AJ-SIM, motivo, fecha, referencia y huella local propia encadenada. No modifica borradores ni cobros, ni reserva numeración fiscal.
+- Alcance deliberadamente limitado: un ajuste por original, una única tasa impositiva original para rectificaciones económicas, sin cambio de tipo, sin códigos fiscales oficiales, sin regímenes especiales. Se recalcula la cuota de los importes introducidos al tipo original. La distribución y el redondeo por líneas y los casos multitarifa deberán implementarse antes de una emisión real.
+- La cadena local no equivale al algoritmo oficial de VERI*FACTU, no contiene XML oficial ni se remite a la AEAT.
+- Fuentes: [procedimientos de facturación AEAT](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/preguntas-frecuentes/procedimientos-facturacion.html) y [registros de alta AEAT](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/preguntas-frecuentes/registros-facturacion-alta.html).
+
+### Capturas previstas
+- [Comprobación de borrador](docs/capturas/60-facturacion-prevalidacion.png)
+- [Registro de simulación](docs/capturas/61-registro-simulacion.png)
+- [Rectificación simulada](docs/capturas/62-rectificaciones-simuladas.png)
+
+La ejecución 47702245557 de la v0.20.0 concluyó satisfactoriamente, incluida la corrección XLSX. Las pruebas nuevas de rectificación y las capturas quedan pendientes de CI. No se ha implementado la facturación fiscal ni autorizado el uso con datos reales.
